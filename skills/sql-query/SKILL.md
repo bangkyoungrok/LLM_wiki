@@ -1,6 +1,6 @@
 ---
 name: sql-query
-description: 감사시스템 Oracle 에서 SQL 을 쓰고 실행하는 기술. execute_sql 과 submit_sql 을 언제 어떻게 쓰는지, 테이블 문서 읽는 법, SQL 작성 규칙, 데이터 질문에 답하는 순서, 시나리오 SQL 의 형식과 건수 확인을 담는다. 건수·합계·목록·구조 같은 데이터 질문에 쓰고, Top-down·Bottom-up·Variant 의 시나리오 탐색도 이 skill 의 시나리오 SQL 쓰는 법을 따른다.
+description: 감사시스템 Oracle 에서 SQL 을 쓰고 실행하는 기술. execute_sql 과 submit_sql 을 언제 어떻게 쓰는지, 테이블 문서 읽는 법, SQL 작성 규칙, 데이터 질문에 답하는 순서, 시나리오 SQL 의 형식과 건수 확인을 담는다. 건수·합계·목록·구조 같은 데이터 질문에 쓰고, 시나리오 탐색도 이 skill 의 시나리오 SQL 쓰는 법을 따른다.
 ---
 
 # sql-query
@@ -73,13 +73,13 @@ SQL 을 쓰고 실행하는 방법은 이 skill 한 곳에 있다. 다른 skill 
 ## 4. 데이터 질문에 답하기
 
 1. **도메인 정보**(필요할 때만): 질문의 용어나 업무 배경을 OKF 문서만으로 알 수 없으면 `domain_knowledge/index.md` 에서 관련 문서를 골라 읽는다.
-2. **테이블 찾기**: `okf/domains/index.md` 에서 도메인 page 1~2개를 읽고 「테이블 목록」에서 `skills/sql-query/references/table-selection.md` 대로 고른다. 후보가 3개 이상이거나, 조인이 필요하거나, 확인할 값이 2개 이상이거나, 도메인 page 로 못 찾은 표현이 있으면 `schema-linker` 에 맡긴다.
+2. **테이블 찾기**: `okf/domains/index.md` 에서 도메인 page 1~2개를 읽고 「테이블 목록」에서 `skills/sql-query/references/table-selection.md` 대로 고른다. 비슷한 답변에 쓸 수 있는 후보 테이블이 여러 개면, 그 문서의 테이블 유형 우선순위로 고른다. 후보가 3개 이상이거나, 조인이 필요하거나, 확인할 값이 2개 이상이거나, 도메인 page 로 못 찾은 표현이 있으면 `schema-linker` 에 맡긴다.
 3. **SQL 쓰고 확인**: 위 작성 규칙대로 쓰고 `execute_sql` 로 실행해 본다.
 4. **제출·답변**: `submit_sql` 로 1회 제출하고 `skills/sql-query/references/answer-format.md` 대로 답한다. 0행이어도 조건이 타당하면 제출한다.
 
 어떤 테이블이 있는지, 컬럼·조인 구조가 어떤지처럼 문서만으로 답할 수 있는 질문은 SQL 도구를 부르지 않는다.
 
-## 5. 시나리오 SQL (Top-down·Bottom-up·Variant 시나리오 탐색)
+## 5. 시나리오 SQL
 
 시나리오 SQL 은 보고서 「시나리오 JSON」과 다음 단계 프로그램이 글자 그대로 쓴다.
 

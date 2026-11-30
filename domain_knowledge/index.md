@@ -11,6 +11,10 @@
 - [GSTD_S106.10_ENG.md](business_document/GSTD_S106.10_ENG.md) : TIM(Trade Investment Management)의 개념, Trade Spend 및 Marketing Spend 분류 체계, 관리 프로세스(CORES/SMIT), 그리고 핵심 성과 지표(KPI) 산식과 기준을 정의한 표준 문서.
 - [파일 첨부 오류 분석 결과.md](business_document/파일 첨부 오류 분석 결과.md) : 파일 첨부 시 허용되지 않는 형식(.crx, .exe)으로 인한 업로드 차단 사례와 첨부 서비스의 기술적·보안적 제한 조건을 분석한 결과임
 - [GSTD_Y101.a1_KOR.md](business_document/GSTD_Y101.a1_KOR.md) : 통상업무의 정의, 목적, 정책 및 관련 위험(법규 준수/재무적) 관리 기준을 정의한 문서.
+- [CS_nan_3.2.2.1_반품_관리(KO).md](business_document/CS_nan_3.2.2.1_반품_관리(KO).md) : 품질/서비스 사유 반품의 요청부터 보상(Credit/Exchange/Refund) 및 재고 처리(Inspection, GR, Refurbishment)까지의 전 과정과 시스템 운영 기준을 정의한다.
+- [GSTD_D101.30_KOR.md](business_document/GSTD_D101.30_KOR.md) : 해외 연구소와 본사 조직 간 업무 책임 및 권한 범위, 그리고 해외 연구소 내부 직책별 역할을 정의한 문서임.
+- [LE_물류_(DS)_6.2.3_입고_관리_(KO).md](business_document/LE_물류_(DS)_6.2.3_입고_관리_(KO).md) : DS 물류센터의 입고 유형별(일반, 보너스, 반품 등) 업무 절차, 시스템 연계(S/4 HANA EWM), Serial 관리 기준 및 창고 번호 매핑 규칙을 정의한 문서.
+- [LE_물류_(DS)_6.2.5_출고_관리_(KO).md](business_document/LE_물류_(DS)_6.2.5_출고_관리_(KO).md) : DS(반도체/LED) 및 SDC, VMI 환경에서의 출고 프로세스 정의, 업무 절차, 시스템(T-Code) 연계 및 포장 구조 기준을 설명한다.
 
 ## operational_knowledge/
 사고 사례와 참고자료의 실무 지식을 업무 주제별로 누적한 지식. 처리 방법·주의사항·교훈을 확인할 때 참조.

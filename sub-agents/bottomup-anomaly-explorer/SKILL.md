@@ -16,7 +16,8 @@ tools: [agent_studio_project_view, screen_stat, find_duplicates, find_number_gap
 2) 분석 기간: 시작일 ~ 끝 다음 날(미포함), YYYY-MM-DD
 3) 테이블: query_name, 테이블 문서 경로, 고른 이유
 4) 도메인 page 경로
-5) 참고: 시나리오 JSON 의 SQL(있으면)
+5) 참고: 시나리오 JSON 의 SQL(있으면), 볼 만한 이상징후 패턴(있으면)
+
 ```
 
 ## 하는 순서
