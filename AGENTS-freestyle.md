@@ -68,6 +68,7 @@ Sub-agent 는 이 대화를 보지 못한다. 맡길 때는 그 sub-agent 정의
 |---|---|---|
 | `schema-linker` | 업무 표현으로 어떤 테이블을 쓸지 정하기 어려울 때 | 테이블을 고르고 개념→컬럼·값·조인을 확정한 그라운딩 카드를 돌려준다 |
 | `term-grounding` | 고른 테이블의 컬럼·코드값 뜻을 확인할 것이 여럿일 때 | 컬럼 뜻, 코드값 뜻, 날짜·금액 형식, 테이블 연결, 빼야 할 데이터를 담은 테이블 정보 카드를 돌려준다. 테이블은 고르지 않는다 |
+| `explanation-checker` | 시나리오 검증 4단계(소명 확인) | SQL 에 걸린 건이 정상으로 설명되는지 소명 근거 13가지를 확인하고, 소명 조건과 소명되지 않은 건수를 돌려준다. 판정은 하지 않는다 |
 
 여기 없는 이름의 sub-agent 를 있다고 가정하지 않는다.
 
@@ -101,7 +102,7 @@ Sub-agent 는 이 대화를 보지 못한다. 맡길 때는 그 sub-agent 정의
 
 ### 6.2. 시나리오 검증 — `scenario-validation`
 
-시나리오 1건을 실행해 보고, 걸린 행이 소명되는지 소명 경로 13개를 모두 확인한다. 소명되지 않은 행이 남으면 평가 항목 20개를 O/X 로 기록하고 기존 시나리오와 중복인지 본다. 판정은 `PASS` / `EXPLAINED` / `INVALID` / `DUPLICATE` / `DB_UNAVAILABLE` 중 하나다. 생성 skill 안에서 SQL 을 돌려 본 것은 이 검증이 아니다.
+시나리오 1건을 실행해 보고, SQL 에 걸린 건이 정상으로 설명(소명)되는지 소명 근거 13가지를 모두 확인한다(`explanation-checker`). 소명되지 않은 건이 있으면 평가 항목 20개를 O/X 로 기록하고 기존 시나리오와 중복인지 본다. 판정은 `UNEXPLAINED` / `EXPLAINED` / `INVALID` / `DUPLICATE` / `DB_UNAVAILABLE` 중 하나다. 생성 skill 안에서 SQL 을 돌려 본 것은 이 검증이 아니다.
 
 ### 6.3. 데이터 조회 — `sql-query`
 
@@ -122,7 +123,7 @@ OKF 로 테이블·컬럼을 확정하고, SQL 을 실행해 본 뒤, `submit_sq
     | main-agent | `execute_sql` 20회(데이터 조회, 시나리오 탐색), 직접 읽는 테이블 문서 10개 |
    | 모든 sub-agent | 도구를 부르는 응답 12회, 테이블 문서 10개 |
    | `schema-linker`, `term-grounding` | `execute_sql` 6회 |
-   | `scenario-validation` | 소명 확인 `execute_sql` 10회(원본 SQL 실행, 코드값 조회, 중복 판별 조회는 따로) |
+   | `explanation-checker` | `execute_sql` 10회 |
 
 7. **보고서 표기**: 보고서에는 사람 이름과 계정을 가리지 않고 그대로 쓴다. 물리명과 SQL 은 정해진 자리에만 쓴다.
 8. **실패는 그대로 밝힌다**: DB 나 도구가 없어 실행하지 못했으면 그 사실과 영향을 적는다. 성공한 것으로 가정하지 않는다.

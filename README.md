@@ -24,6 +24,7 @@
 | `sub-agents/schema-linker/` | ✓ | ✓ | ✓ | |
 | `sub-agents/topdown-hypothesizer/` | ✓ | | | |
 | `sub-agents/bottomup-anomaly-explorer/` | ✓ | | | |
+| `sub-agents/explanation-checker/` | ✓ | ✓ | | |
 | `skills/topdown-scenario-generation/` | ✓ | | | |
 | `skills/bottomup-scenario-generation/` | ✓ | | | |
 | `skills/variant-scenario-generation/` | ✓ | | | |

@@ -2,7 +2,7 @@
 
 `scenario_sql` 이 쓰는 객체·컬럼·조인·코드값이 데이터 사전 문서(`okf/schemas/**`, `okf/joins/**`)에 근거가 있는지 확인하고 `bundle_check` 를 채운다. SQL 은 고치지 않는다.
 
-## 1. SELECT 전용 점검
+## 1. SELECT 만 쓰는지 점검
 
 - 단일 `SELECT` 또는 `WITH ... SELECT` 문이어야 한다.
 - 다음 중 하나라도 있으면 `select_violation: true`, **실행하지 않는다**: DML(`INSERT`/`UPDATE`/`DELETE`/`MERGE`), DDL(`CREATE`/`ALTER`/`DROP`/`TRUNCATE`), PL/SQL 블록(`BEGIN`/`DECLARE`), `DBMS_*` 호출, `FOR UPDATE`, 다문장(문장 중간 세미콜론).
@@ -35,9 +35,9 @@
 | 결과 | 기록 |
 |---|---|
 | `usable: false` | `unsafe_joins` 에 `"<A.col> = <B.col> (usable:false)"` |
-| `cartesian_risk: m2m` | `unsafe_joins` 에 `"<A.col> = <B.col> (m2m)"` |
+| `cartesian_risk: m2m`(다대다) | `unsafe_joins` 에 `"<A.col> = <B.col> (m2m)"` |
 | index.md 의 직접 조인 금지 쌍 | `unsafe_joins` 에 `"<A> - <B> (직접 조인 금지)"` |
-| 조인 문서 없음 | `unsafe_joins` 에 넣지 않고 출력에 "조인 문서 없음(2단계 쿼리 또는 추측 조인)"으로 기록. 행이 부풀었는지는 소명 확인의 「조회 착시」에서 본다 |
+| 조인 문서 없음 | `unsafe_joins` 에 넣지 않고 출력에 「조인 문서 없음(2단계 쿼리 또는 추측 조인)」으로 기록. 행이 부풀었는지는 소명 확인의 「조회 방식 문제」에서 본다 |
 | 문서 있고 안전 | 출력에 `usable`·`cartesian_risk`·`join_type_hint`·`fanout` 값 기록 |
 
 ## 5. 코드값 의미 확인
@@ -51,11 +51,11 @@ FROM   SETADAMSUSER.TC_CF_COMM_CODE
 WHERE  CODE_ID = '<코멘트의 코드ID>' AND DELETE_YN = '0'
 ```
 
-- 리터럴이 코드 목록에 없으면 출력에 "미등록 코드값"으로 기록하고 「확인 필요」에 올린다.
+- 리터럴이 코드 목록에 없으면 출력에 「미등록 코드값」으로 기록하고 「확인 필요」에 올린다.
 
-## 6. 삭제 플래그 규약
+## 6. 삭제 표시 규약
 
-삭제 플래그 값은 테이블마다 다르다.
+삭제 표시(삭제 플래그) 값은 테이블마다 다르다.
 
 | 계열 | 유효 | 삭제 |
 |---|---|---|
@@ -64,10 +64,10 @@ WHERE  CODE_ID = '<코멘트의 코드ID>' AND DELETE_YN = '0'
 
 `scenario_sql` 이 `DELETE_YN = 'N'` 같은 리터럴을 쓰면 해당 테이블 문서로 규약을 확인한다. 어긋나면 출력에 기록한다. 그 밖의 테이블은 문서의 컬럼 코멘트를 따른다.
 
-## 7. PII 점검 → `pil_columns`
+## 7. 개인정보(PII) 점검 → `pil_columns`
 
 - SELECT 목록에 데이터 사전 문서에서 `has:pii` 태그가 붙은 컬럼이 있으면 `"OWNER.OBJECT.COLUMN"` 형식으로 넣는다.
-- PII 조회는 실행을 막지 않는다. 다만 출력의 표본·evidence 에서는 값을 `"***"` 로 마스킹한다.
+- 개인정보 조회는 실행을 막지 않는다. 다만 출력의 표본·실측 내용에서는 값을 `"***"` 로 가린다.
 - 키 이름은 입출력 명세서 표기 `pil_columns` 를 따른다 (`skills/scenario-validation/references/output-spec.md` 의 주의 참고).
 
 ## 8. 실행 여부 결정
@@ -76,7 +76,7 @@ WHERE  CODE_ID = '<코멘트의 코드ID>' AND DELETE_YN = '0'
 |---|---|
 | `select_violation: true` | 하지 않음 → `row_count: null` (미실행) |
 | `invalid_query_names` 1개 이상 | 하지 않음 → `row_count: null` (미실행) |
-| 그 외 (컬럼 누락·불안전 조인·PII 포함) | 실행 |
+| 그 외 (컬럼 누락·불안전 조인·개인정보 포함) | 실행 |
 
 실행하지 않으면 소명 확인을 하지 않고 `INVALID` 로 판정한다.
 
