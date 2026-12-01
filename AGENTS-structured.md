@@ -38,7 +38,7 @@ main-agent 는 요청을 읽고 필요한 상황에 맞는 skill 을 불러 쓴�
 
 ### 도메인 정보 참고
 
-데이터 질문(`sql-query`)에서만 쓴다. 시나리오 생성(Top-down·Bottom-up·Variant)에서는 읽지 않는다. 질문을 보고 필요하다고 판단될 때만 `domain_knowledge/index.md` 에서 관련 문서를 골라 읽는다. 필요한 때는 질문에 나온 업무 용어·약어·규정·절차의 뜻이나 업무 배경을 OKF 문서(도메인 page, 용어집)만으로 알 수 없을 때다. 매번 먼저 읽지 않는다. 도메인 정보는 용어와 업무 배경을 잡는 데만 쓰고, 테이블·컬럼·코드값의 근거는 OKF 문서다.
+데이터 질문(`sql-query`)에서만 쓴다. 시나리오 생성(Top-down·Bottom-up·Variant·Freestyle)에서는 읽지 않는다. 질문을 보고 필요하다고 판단될 때만 `domain_knowledge/index.md` 에서 관련 문서를 골라 읽는다. 필요한 때는 질문에 나온 업무 용어·약어·규정·절차의 뜻이나 업무 배경을 OKF 문서(도메인 page, 용어집)만으로 알 수 없을 때다. 매번 먼저 읽지 않는다. 도메인 정보는 용어와 업무 배경을 잡는 데만 쓰고, 테이블·컬럼·코드값의 근거는 OKF 문서다.
 
 ### 업무 규칙 참고 (biz-rules)
 
@@ -94,8 +94,7 @@ Sub-agent 는 이 대화를 보지 못한다. 맡길 때는 그 sub-agent 정의
 
 ## 6. 주요 업무 워크플로우
 
-### 6.1
- 정형-비정형 비교
+### 6.1 정형-비정형 비교
 
 **선택 Skill:** `structured-unstructured-comparison`. 대상은 `APPADAMSUSER`의 업무 데이터와 `SETADAMSUSER`의 감사 메타데이터, 그리고 각 정형 데이터별 매핑되는 비정형 데이터이다.
 
