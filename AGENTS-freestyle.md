@@ -124,7 +124,7 @@ OKF 로 테이블·컬럼을 확정하고, SQL 을 실행해 본 뒤, `submit_sq
 
    | 누가 | 상한 |
    |---|---|
-    | main-agent | `execute_sql` 20회(데이터 조회, 시나리오 탐색), 직접 읽는 테이블 문서 10개 |
+   | main-agent | `execute_sql` 20회(데이터 조회, 시나리오 탐색), 직접 읽는 테이블 문서 10개 |
    | 모든 sub-agent | 도구를 부르는 응답 12회, 테이블 문서 10개 |
    | `schema-linker`, `term-grounding` | `execute_sql` 6회 |
    | `explanation-checker` | `execute_sql` 10회 |
