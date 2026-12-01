@@ -2,7 +2,7 @@
 
 ## 1. 하는 일
 
-시나리오 생성 에이전트에 넣을 **감사 질문 1건**을 만든다. 입력의 `mode` 에 따라 top-down, bottom-up, variant, drilldown 네 가지가 있다.
+시나리오 생성 에이전트에 넣을 **감사 질문**을 만든다(freestyle 은 여러 건, 나머지 모드는 1건). 입력의 `mode` 에 따라 top-down, bottom-up, variant, freestyle, drilldown 다섯 가지가 있다.
 
 질문은 시나리오를 대신 설계하는 글이 아니라, 시나리오 생성 에이전트가 어느 업무를 어떤 범위로 파고들지 정해 주는 출발점이다. 부정·이상징후 패턴을 고르고 조합해 조건을 정하는 일은 시나리오 생성 에이전트가 한다. 질문 생성은 패턴 문서를 읽지 않고 업무와 데이터 구조를 보고 직접 질문을 떠올린다. 그래야 기존 패턴에 갇히지 않은 새로운 시나리오가 나온다.
 
@@ -17,11 +17,13 @@ SQL 작성·실행, 데이터 조회, 시나리오 생성·검증은 하지 않�
 | `top-down` | `table_name`: 테이블 1개 | `skills/topdown-question-generation/SKILL.md` | `mode`, `question` |
 | `bottom-up` | `table_name`: 테이블 1개 | `skills/bottomup-question-generation/SKILL.md` | `mode`, `question` |
 | `variant` | `scenario_id`: 기존 시나리오 ID 1개 | `skills/variant-question-generation/SKILL.md` | `mode`, `question` |
-| `drilldown` | `question`: 직전 단계 질문, `scenario_sql`: 직전 단계 시나리오 SQL, `report_md`: 직전 단계 보고서 전문 | `skills/drilldown-question-generation/SKILL.md` | `mode`, `proceed`, `question` |
+| `freestyle` | `domain`: 도메인 1개 이상, `num_questions`: 만들 질문 수(없으면 20) | `skills/freestyle-question-generation/SKILL.md` | `mode`, `questions` |
+| `drilldown` | `question`: 직전 단계 질문, `scenario_sql`: 직전 단계 시나리오 SQL, `report_md`: 직전 단계 보고서 전문, `validation_md`: 직전 단계 유효성 검증 결과 전문 | `skills/drilldown-question-generation/SKILL.md` | `mode`, `proceed`, `question` |
 
-- `mode` 가 없거나 위 넷이 아니면 질문을 만들지 않고 「질문 생성 불가」를 낸다(3절).
+- `mode` 가 없거나 위 다섯이 아니면 질문을 만들지 않고 「질문 생성 불가」를 낸다(3절).
 - **기간**: 질문에 기간을 쓰지 않는다. 시나리오 생성 에이전트가 기본 기간(직전 달 말일까지 12개월)을 쓴다. 입력에 `period`(시작일·종료일)가 있을 때만 질문 맨 앞에 그 기간을 넣는다. drilldown 은 직전 단계 질문을 그대로 이어 쓰므로 따로 정하지 않는다.
 - `table_name` 은 `ADAMSUSER.TI_BQMS005_INFA_QT` 이나 `TI_BQMS005_INFA_QT` 처럼 온다. 앞의 스키마 이름이 없으면 `okf/schemas/ADAMSUSER/tables/` 에서 찾는다.
+- `domain` 은 `bid-qt`, `erp-ship` 처럼 온다. `okf/domains/<도메인>.md` 의 파일 이름에서 `.md` 를 뺀 것이다. 업무 이름(`입찰/견적` 처럼)으로 오면 `okf/domains/index.md` 에서 해당 도메인의 파일 이름으로 바꾼다. `okf/domains/index.md` 에 없으면 「질문 생성 불가」를 낸다.
 
 ## 3. 출력
 
@@ -33,6 +35,20 @@ top-down, bottom-up, variant:
 {"mode":"top-down","question":"<질문>"}
 ```
 
+freestyle:
+
+```json
+{
+   "mode":"freestyle",
+   "questions": [
+      "<질문#1>",
+      "<질문#2>",
+      "<질문#3>",
+      ...
+      "<질문#N>"
+   ]}
+```
+
 drilldown:
 
 ```json
@@ -40,7 +56,7 @@ drilldown:
 ```
 
 - drilldown 에서 멈추면 `proceed` 는 `false`, `question` 은 `""` 이다.
-- top-down, bottom-up, variant 에서 질문을 만들 수 없으면 JSON 대신 아래 두 줄만 낸다.
+- top-down, bottom-up, variant, freestyle 에서 질문을 만들 수 없으면 JSON 대신 아래 두 줄만 낸다.
 
 ```text
 질문 생성 불가
@@ -52,7 +68,7 @@ drilldown:
 | 경로 | 얻는 것 | 쓰는 skill |
 |---|---|---|
 | `okf/schemas/ADAMSUSER/index.md`, `okf/schemas/ADAMSUSER/tables/<테이블>.md` | 테이블의 구조, 컬럼과 한글명, 기준 날짜·금액·사람·업체 컬럼, 이어지는 테이블. 업무 데이터와 감사 메타가 한 스키마에 있다 | top-down, bottom-up, drilldown |
-| `okf/domains/index.md`, `okf/domains/<도메인>.md` | 업무 흐름의 단계, 각 단계의 테이블, 승인·검증 같은 통제 | top-down, drilldown |
+| `okf/domains/index.md`, `okf/domains/<도메인>.md` | 업무 흐름의 단계, 각 단계의 테이블, 승인·검증 같은 통제 | top-down, freestyle, drilldown |
 | `okf/glossary/index.md` | 업무 용어와 컬럼의 연결, 업무 지식 | top-down, drilldown |
 | `okf/glossary/biz-rules/index.md`, `okf/glossary/biz-rules/<도메인>/` | 업무 매뉴얼·규정에서 뽑은 프로세스 규칙. 폴더는 도메인별(`<도메인>/`)과 테이블별(`tables/`)로 나뉜다 | top-down |
 | `okf/wiki/scenario/summary.md`, `okf/wiki/scenario/<시나리오 ID>.md` | 기존 시나리오의 감사 포인트, 조건, 변형 후보 | variant |
@@ -83,7 +99,7 @@ drilldown:
 질문은 시나리오 하나를 다 정해서 건네는 글이 아니다. 어디를 무슨 의심으로 볼지 방향을 주고, 정확한 조건과 기준값은 시나리오 생성 에이전트가 데이터를 보고 정하게 둔다.
 
 1. **업무 범위**: 업무 영역과 프로세스를 업무 말로 쓴다. 예: 「구매 견적 업무에서」, 「매출 청구에서」
-2. **찾으려는 장면**: top-down 은 의심되는 행위, bottom-up 은 데이터에 보이는 현상, variant 는 바꾼 뒤 찾으려는 것, drilldown 은 이번에 더 볼 관점이다.
+2. **찾으려는 장면**: top-down 은 의심되는 행위, bottom-up 은 데이터에 보이는 현상, variant 는 바꾼 뒤 찾으려는 것, freestyle 은 사용자가 직접 말한 점검 내용, drilldown 은 이번에 더 볼 관점이다.
 3. **살펴볼 단서**: 그 장면이 데이터에 남길 만한 흔적을 방향으로 쓴다. 예: 「견적 마감 시각에 바짝 붙어 제출된」, 「선정된 업체의 제출가가 다른 업체보다 높은데 선정된」, 「같은 담당자와 업체 사이에서 되풀이되는」. 단서는 모두 함께 만족해야 하는 조건 목록이 아니라 살펴볼 실마리다. 「~거나」, 「~인데」처럼 이어 쓴다.
 4. **구분할 정상 업무**(있을 때만): 읽은 문서에서 확인한 정상 업무만 「~와는 구분해서 봐줘」로 쓴다. 확인하지 못했으면 이 구절을 뺀다.
 
@@ -123,6 +139,7 @@ variant 는 이 가운데 1건을 바꾸는 일이므로 기준 시나리오와 
 |---|---|
 | top-down | 테이블 문서 1개, 도메인 page 2개, `okf/glossary/index.md`, 업무 지식·업무 규칙 문서 3개 |
 | bottom-up | 테이블 문서 1개, 스키마 목차 1개 |
+| freestyle | 도메인 page 2개, 테이블 문서 4개, `okf/domains/index.md` |
 | variant | 기존 시나리오 문서 1개 |
 | drilldown | 테이블 문서 4개, 도메인 page 1개, `okf/glossary/index.md` |
 
