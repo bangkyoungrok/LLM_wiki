@@ -17,7 +17,7 @@ SQL 작성·실행, 데이터 조회, 시나리오 생성·검증은 하지 않�
 | `top-down` | `table_name`: 테이블 1개 | `skills/topdown-question-generation/SKILL.md` | `mode`, `question` |
 | `bottom-up` | `table_name`: 테이블 1개 | `skills/bottomup-question-generation/SKILL.md` | `mode`, `question` |
 | `variant` | `scenario_id`: 기존 시나리오 ID 1개 | `skills/variant-question-generation/SKILL.md` | `mode`, `question` |
-| `drilldown` | `question`: 직전 단계 질문, `scenario_sql`: 직전 단계 시나리오 SQL, `report_md`: 직전 단계 보고서 전문 | `skills/drilldown-question-generation/SKILL.md` | `mode`, `proceed`, `question` |
+| `drilldown` | `question`: 직전 단계 질문, `scenario_sql`: 직전 단계 시나리오 SQL, `report_md`: 직전 단계 보고서 전문, `validation_md`: 직전 단계 유효성 검증 결과 전문 | `skills/drilldown-question-generation/SKILL.md` | `mode`, `proceed`, `question` |
 
 - `mode` 가 없거나 위 넷이 아니면 질문을 만들지 않고 「질문 생성 불가」를 낸다(3절).
 - **기간**: 질문에 기간을 쓰지 않는다. 시나리오 생성 에이전트가 기본 기간(직전 달 말일까지 12개월)을 쓴다. 입력에 `period`(시작일·종료일)가 있을 때만 질문 맨 앞에 그 기간을 넣는다. drilldown 은 직전 단계 질문을 그대로 이어 쓰므로 따로 정하지 않는다.
