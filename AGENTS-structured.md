@@ -22,8 +22,8 @@ main-agent 는 요청을 읽고 필요한 상황에 맞는 skill 을 불러 쓴�
 | `okf/schemas/<OWNER>/tables/` | 테이블 문서. 테이블·컬럼의 유일한 근거 |
 | `okf/joins/` | 조인 근거와 조인 그래프(`okf/joins/graph.md`) |
 | `okf/codes/` | 코드값의 의미 |
-| `okf/glossary/` | 업무 용어(`okf/glossary/biz-knowledge/`)와 업무 규칙(`okf/glossary/biz-rules/`) |
-| `okf/references/` | 코드값 샘플, 그레인 샘플, 기존 시나리오 목록 등 보조 자료 |
+| `okf/glossary/` | 업무 용어 ↔ 컬럼 매핑과 업무 개념·용어 지식(`okf/glossary/index.md`), 업무 규칙(`okf/glossary/biz-rules/`) |
+| `okf/references/` | 태그 뜻(`okf/references/tag-vocabulary.md`), 조인 검증 절차(`okf/references/join-verification.md`), 접근 범위(`okf/references/access-scope.md`) 등 보조 자료 |
 | `okf/t2s/` | SQL 작성 규칙(`okf/t2s/rules/`)과 승인된 예제(`okf/t2s/examples/`) |
 | `skills/` | main-agent 가 필요할 때 부르는 기술 |
 | `sub-agents/` | 정해진 단계를 맡는 sub-agent 정의 |
@@ -96,7 +96,7 @@ Sub-agent 는 이 대화를 보지 못한다. 맡길 때는 그 sub-agent 정의
 
 ### 6.1 정형-비정형 비교
 
-**선택 Skill:** `structured-unstructured-comparison`. 대상은 `APPADAMSUSER`의 업무 데이터와 `SETADAMSUSER`의 감사 메타데이터, 그리고 각 정형 데이터별 매핑되는 비정형 데이터이다.
+**선택 Skill:** `structured-unstructured-comparison`. 대상은 `ADAMSUSER`의 업무 데이터와 감사 메타데이터, 그리고 각 정형 데이터별 매핑되는 비정형 데이터이다.
 
 1. **질문 해석**: 대상 행(기간·필터·식별자)과 비교 포인트를 정리하고, 정형 쪽(DB 또는 첨부 스프레드시트)과 비정형 쪽(첨부 문서 또는 색인·DB)의 출처를 각각 정해 **입력 유형 A~D** 를 결정한다(skill 「입력 유형 결정」). 입력 유형을 정하기 **전에** 첨부 파일 유무를 반드시 확인한다(엑셀은 `sandbox_list_files`, 비엑셀 pdf·doc·이미지는 `kb_read_pages`). **첨부 파일이 있으면 입력 유형 D(매핑 JOIN 경로)는 금지**다.
 2. **정형 데이터 확보**: 정형 쪽이 DB 면 `references/sql-query` 절차로 베이스 질의를 작성하고, 입력 유형 D 는 `extract_target_key` 로 매핑 테이블을 확인해 `AIPORTAL.AI_UNS_LECAY_FILES` 매핑 JOIN 이 포함된 final_query 를 **`submit_sql` 1회**로 제출하며, 입력 유형 C 는 매핑 JOIN 없이 베이스 질의만 제출한다. 첨부 파일이면 `references/sand-box` 절차로 구조 판정(정형/비정형)과 값 추출을 하고, 입력 유형 B 는 `extract_target_table` 로 매핑 행을 확인한다. 0행·조건 미충족이면 「조기 종료 답변」(`references/answer-format.md`)으로 종료한다.
@@ -120,7 +120,7 @@ Sub-agent 는 이 대화를 보지 못한다. 맡길 때는 그 sub-agent 정의
 ## 7. SQL 및 데이터 안전 수칙
 
 1. **읽기 전용**: Oracle 데이터 조회는 `SELECT` 또는 적법한 `WITH ... SELECT`만 허용한다. `INSERT`, `UPDATE`, `DELETE`, `MERGE`, DDL, PL/SQL 및 상태 변경 작업은 하지 않는다.
-2. **실재하는 이름만 사용**: OKF 또는 DB로 확인하지 않은 테이블·컬럼·코드·조인·조건을 만들지 않는다. `APPADAMSUSER`(업무)와 `SETADAMSUSER`(감사 메타)의 역할을 근거 없이 바꾸지 않는다.
+2. **실재하는 이름만 사용**: OKF 또는 DB로 확인하지 않은 테이블·컬럼·코드·조인·조건을 만들지 않는다. `ADAMSUSER` 안의 업무 테이블과 감사 메타 테이블의 역할을 근거 없이 바꾸지 않는다.
 3. **비교 SQL 형식**: final_query 는 한 줄 `SELECT`(WITH 허용, 세미콜론·바인드 변수 금지), 리터럴 기간, 키 단위 행 반환. 입력 유형 D 는 `AIPORTAL.AI_UNS_LECAY_FILES` 매핑 JOIN(`INDEXING_RESULT = 'S'`)을 포함한다. 세부 작성 규칙은 `references/sql-query.md` 「작성 규칙」이 기준이다.
 4. **집계 정합성**: 일대다 조인의 행 증가, 중복, `NULL`, 누락 키, 기간 불일치, 문자열 날짜 변환, 금액 합산·통화, 삭제 플래그, 분모·모집단을 점검한다.
 5. **건수·실행 증거**: 실제 실행 결과 없이 건수·금액·표본·실행 성공을 주장하지 않는다. 단순히 0건·다수 건이라는 이유만으로 부정 유무를 단정하지 않는다.

@@ -5,9 +5,9 @@
 ## 절차
 
 0. 테이블 선택: 아래 「테이블 선택」절 대로 쓸 테이블을 고른다. 「테이블 선택」 3의 후보 확인 위임 기준에 해당하면 후보 확인을 `term-grounding` 에 맡기고, 돌려받은 테이블 정보 카드로 직접 고른 뒤 3단계로 간다(위임 형식은 `references/delegation.md`).
-1. 테이블·컬럼 확정(schema linking): 「테이블 선택」에서 고른 테이블의 문서(`okf/schemas/<OWNER>/tables/<TABLE>.md`, 뷰는 `views/`. 이미 읽었으면 다시 읽지 않는다)에서 질문의 대상, 지표, 기간, 조건, 구분을 가리키는 표현마다 `# Schema` 의 컬럼명과 한글명에서 컬럼을 찾고(질문의 표현이 그대로 없으면 같은 뜻의 컬럼을 넓게 찾는다), 아래 「테이블 문서 읽는 법」으로 처리한다. 비슷한 질문이 `okf/t2s/examples/` 나 `okf/references/scenarios.md` 에 있으면 그 사용 테이블과 조건을 견본으로 삼는다.
+1. 테이블·컬럼 확정(schema linking): 「테이블 선택」에서 고른 테이블의 문서(`okf/schemas/<OWNER>/tables/<TABLE>.md`, 뷰는 `views/`. 이미 읽었으면 다시 읽지 않는다)에서 질문의 대상, 지표, 기간, 조건, 구분을 가리키는 표현마다 `# Schema` 의 컬럼명과 한글명에서 컬럼을 찾고(질문의 표현이 그대로 없으면 같은 뜻의 컬럼을 넓게 찾는다), 아래 「테이블 문서 읽는 법」으로 처리한다. 비슷한 질문이 `okf/t2s/examples/` 에 있으면 그 사용 테이블과 조건을 견본으로 삼는다.
 2. 조인 확정: 여러 테이블이면 테이블 문서의 `# Joins` 절에서 조인 문서를 열어 조건을 정하고, 문서가 없으면 아래 「조인」 절의 2단계 검증을 `execute_sql` 으로 한다.
-3. 값 확인(value linking): 질문에 나온 값(코드, 번호, 이름, 상태)이 어느 컬럼 값인지, 코드인지 한글 라벨인지 테이블 문서(`# T2S 힌트`, 코드/참조 열)와 `okf/codes/` 문서, `okf/references/code-value-samples.md` 로 정해지지 않으면 `execute_sql` 으로 조회해 확인한다(아래 값 확인 SQL 예시).
+3. 값 확인(value linking): 질문에 나온 값(코드, 번호, 이름, 상태)이 어느 컬럼 값인지, 코드인지 한글 라벨인지 테이블 문서(`# T2S 힌트`, 코드/참조 열)와 `okf/codes/` 문서, `ADAMSUSER.TI_BQMS006_COMMCODE`(공통코드마스터)로 정해지지 않으면 `execute_sql` 으로 조회해 확인한다(아래 값 확인 SQL 예시).
 4. 작성: 작성 규칙에 따라 질문에 답하는 SQL 한 개를 쓴다.
 5. 실행: `execute_sql` 의 `url` 에 접속 URL 을, `sql` 에 SQL 을 넣어 실행한다.
 6. 결과 판정: 실행 결과로 판정 표의 처리를 고른다. 표는 위에서부터 맞는 첫 행을 따른다.
@@ -23,7 +23,7 @@
 
 ## OKF 구성과 탐색
 
-OKF 문서 안의 링크는 번들 루트 기준 절대경로(`/schemas/...`)로 적혀 있다. **읽을 때는 앞에 `okf` 를 붙여** 프로젝트 루트 기준 경로로 바꾼다 (예: `/schemas/APPADAMSUSER/tables/<TABLE>.md` → `okf/schemas/APPADAMSUSER/tables/<TABLE>.md`).
+OKF 문서 안의 링크는 번들 루트 기준 절대경로(`/schemas/...`)로 적혀 있다. **읽을 때는 앞에 `okf` 를 붙여** 프로젝트 루트 기준 경로로 바꾼다 (예: `/schemas/ADAMSUSER/tables/<TABLE>.md` → `okf/schemas/ADAMSUSER/tables/<TABLE>.md`).
 아래 경로는 프로젝트 루트 기준이며 읽기 도구에 그대로 넘긴다. 폴더 안의 파일은 늘거나 바뀔 수 있으므로, 특정 파일이 아니라 그 폴더의 index 로 들어가 찾는다.
 
 | 경로 | 내용 | 쓰는 때 |
@@ -34,7 +34,7 @@ OKF 문서 안의 링크는 번들 루트 기준 절대경로(`/schemas/...`)로
 | `okf/codes/index.md` → 코드 문서 | 코드 컬럼의 DB 실측값 | 코드값 조건. 코드 문서가 없으면 테이블 문서의 코드/참조 열·`# T2S 힌트` 가 가리키는 코드 마스터를 조회한다 |
 | `okf/glossary/index.md`, `okf/glossary/biz-rules/index.md` | 업무 용어 ↔ 컬럼 매핑, 업무 지식 글, 업무 매뉴얼 프로세스 규칙(도메인별 수십~수백 건) | 테이블을 고른 뒤, 약어·법인명 같은 값이 어느 컬럼인지 테이블 문서로 정해지지 않을 때. 프로세스 뜻이 필요하면 biz-rules index 에서 해당 도메인 문서 1~2개만. **테이블을 고르는 데는 쓰지 않는다** |
 | `okf/t2s/index.md` → `okf/t2s/rules/`, `okf/t2s/examples/` | 질의 규칙 10종(선택 전용, 테이블 선택, 이름, 행 수, 날짜, soft-delete·유효기간, 큰 테이블, PII, 조인, 결과 해석)과 사람이 승인한 질문-SQL 예제 | 테이블 선택 때는 `okf/t2s/rules/table-selection.md` 를 반드시 읽는다. 다른 규칙은 `sql-query` 의 요지로 정해지지 않을 때만 index 로 골라 읽는다. 예제는 테이블·조건·조인의 견본 |
-| `okf/references/` | `tag-vocabulary.md`(frontmatter 태그 `size:`, `has:` 등의 뜻), `grain-samples.md`(테이블 1행 단위와 업무 키 실측), `code-value-samples.md`(코드값 샘플), `scenarios.md`(감사 시나리오 목록과 참조 테이블) | 태그 뜻이 헷갈릴 때, 중복 행·DISTINCT 판단, 코드값 샘플 |
+| `okf/references/` | `tag-vocabulary.md`(frontmatter 태그 `size:`, `has:` 등의 뜻), `join-verification.md`(조인 검증 절차), `access-scope.md`(접근 범위) | 태그 뜻이 헷갈릴 때, 조인을 검증할 때, 접근 범위를 확인할 때 |
 
 - 탐색 순서: `okf/domains/index.md` 에서 업무에 맞는 도메인 page → 그 page 의 「## 테이블 목록」으로 테이블 선택(`sql-query` 「테이블 선택」 절) → 고른 테이블 문서 → 조인이 필요하면 테이블 문서의 `# Joins` 절에서 조인 문서. 도메인 page 로 후보를 찾지 못한 표현만 OWNER 목차를 보고, 목차로도 찾지 못할 때만 폴더 경로(`okf/schemas/<OWNER>/tables/`)로 파일 목록을 조회한다. 링크는 2단계까지만 따라간다.
 - OKF 안에 없는 파일(목차에만 있고 문서가 없는 테이블, 없는 참고 문서)는 「번들에 없음」으로 두고 멈추지 않는다.
@@ -48,7 +48,7 @@ OKF 문서 안의 링크는 번들 루트 기준 절대경로(`/schemas/...`)로
 | SQL 도구 | `execute_sql`(확인 실행), `submit_sql`(최종 제출) |
 | 비정형 조회 도구 | `extract_target_key`, `fetch_unstructured_data`, `unstructured_data_count`|
 | 접속 URL (`execute_sql` 의 `url`) | `oracle+oracledb://AIAGT:diag!agt00p@10.51.11.192:1527/?service_name=ADTPRD` (답변에 쓰지 않는다) |
-| SQL 테이블명 | 테이블 문서 frontmatter 의 `query_name` (`APPADAMSUSER.<테이블>`, `SETADAMSUSER.<테이블>`) |
+| SQL 테이블명 | 테이블 문서 frontmatter 의 `query_name` (`ADAMSUSER.<테이블>`) |
 | 테이블·뷰 | OWNER 목차(`okf/schemas/<OWNER>/index.md`) 기준 |
 | 조인 문서 | `okf/joins/` (직접 조인 금지 쌍은 `okf/joins/index.md`) |
 | 번들과 DB 차이 | OKF 번들은 운영(PRD) 딕셔너리로 만들었다. 접속 DB 에 테이블·컬럼이 없거나(ORA-00942, ORA-00904) 행 수가 문서의 `row_count` 와 크게 다르거나 예상 밖 0건이 나오면 그 사실을 「확인 필요」에 적는다 |
@@ -195,7 +195,7 @@ FROM (SELECT <날짜 컬럼> FROM <query_name> WHERE <날짜 컬럼> IS NOT NULL
 SQL 실행과 검증은 `execute_sql`(시험 실행)과 `submit_sql`(제출)으로 하며, 실행 방법·행 제한·이름·조인에 관한 규칙은 이 skill 이 기준이다. 아래 요지로 정해지지 않는 것(날짜, soft-delete·유효기간, 큰 테이블, 조인, 이름, 행 수, PII, 결과 해석 등)은 `okf/t2s/index.md` 를 읽고 해당 규칙 문서를 골라 읽는다. 테이블 선택 규칙(`okf/t2s/rules/table-selection.md`)은 「테이블 선택」 절에서 항상 읽는다.
 
 - 조회 전용: Oracle SQL 을 SELECT 또는 WITH … SELECT 로 시작하는 한 문장만, 세미콜론 없이 쓴다. INSERT·UPDATE·DELETE·MERGE·TRUNCATE, CREATE·ALTER·DROP·COMMENT ON, GRANT·REVOKE, PL/SQL 블록(DECLARE·BEGIN)·CALL, `DBMS_*`·`UTL_*` 호출, EXPLAIN PLAN, FOR UPDATE 는 쓰지 않는다. 집계(COUNT, SUM, GROUP BY)는 조회이므로 쓴다. 사용자가 데이터 수정·생성을 요구하면 SQL 을 만들지 않고 조회 전용이라 할 수 없다고 답한다.
-- 이름: FROM·JOIN 이름은 테이블·뷰 문서 frontmatter 의 `query_name`(`OWNER.OBJECT`, 예: `APPADAMSUSER.TI_BQMS810`)만 쓴다. OWNER 를 빼거나 시노님·뷰 이름을 추측하지 않는다. 컬럼은 `# Schema` 표의 원본 이름 그대로 쓰고(한글 컬럼명 `선정여부` 도 그대로), 표에 없는 컬럼은 없는 것으로 본다. 공백·특수문자가 있는 컬럼만 큰따옴표로 감싼다. 테이블 별칭은 `AS` 없이(`FROM APPADAMSUSER.TI_BQMS810 a`), 컬럼 별칭에만 `AS` 를 쓴다. `SELECT *` 는 쓰지 않는다.
+- 이름: FROM·JOIN 이름은 테이블·뷰 문서 frontmatter 의 `query_name`(`OWNER.OBJECT`, 예: `ADAMSUSER.TI_BQMS005_INFA_QT`)만 쓴다. OWNER 를 빼거나 시노님·뷰 이름을 추측하지 않는다. 컬럼은 `# Schema` 표의 원본 이름 그대로 쓰고(한글 컬럼명 `선정여부` 도 그대로), 표에 없는 컬럼은 없는 것으로 본다. 공백·특수문자가 있는 컬럼만 큰따옴표로 감싼다. 테이블 별칭은 `AS` 없이(`FROM ADAMSUSER.TI_BQMS005_INFA_QT a`), 컬럼 별칭에만 `AS` 를 쓴다. `SELECT *` 는 쓰지 않는다.
 - 출력되는 행 수를 제한하려면 `LIMIT` 대신 `FETCH FIRST n ROWS ONLY` 를 쓴다. 문자열 값은 작은따옴표로 감싸고, 빈 문자열 조건은 `IS NULL` 로 쓴다(Oracle 에서 `''` 는 NULL).
 - 기간·코드·업체 같은 입력값은 SQL 안에 리터럴로 넣는다. `okf/t2s/index.md` 에 적힌 예제(`okf/t2s/examples/`)의 SQL 은 테이블·조건·조인의 견본으로 쓰고, 입력값과 날짜 범위는 이 규칙대로 쓴다.
 - 집계는 `GROUP BY` 를 쓰고, SELECT 의 비집계 컬럼을 모두 GROUP BY 에 넣는다. 집계식과 계산식에는 사용자가 이해할 수 있는 alias 를 붙인다.
@@ -213,7 +213,7 @@ SQL 실행과 검증은 `execute_sql`(시험 실행)과 `submit_sql`(제출)으�
 - 상대 기간: "최근", "요즘" 은 최근 3개월, "작년" 은 직전 연도 1/1~12/31 로 해석하고 가정에 밝힌다. 사용자가 기간을 명시하면 그 기간을 쓴다. 현재 날짜는 `SYSDATE` 기준이다(`TO_CHAR(ADD_MONTHS(SYSDATE, -3), 'YYYYMMDD')`).
 - 큰 테이블: `size:l`, `size:xl`, `size:unknown`(통계 없음) 테이블은 기간·법인·사이트·사업부 같은 조건이 없으면 전수 조회를 만들지 않는다. 질문에 기간이 없으면 최근 1년을 기본으로 넣고 가정에 밝힌다. 조건에는 파티션·인덱스 열(대개 기간, 법인 코드)을 넣는다. `size:xl` 은 조건 없는 `COUNT(*)` 도 하지 않는다. 시간 초과는 「판정」 표대로 처리한다.
 - 행 수: `execute_sql` 의 상세 행 조회는 조회하는 내용에 따라 맞춘다. 단순 확인용은 20행(`FETCH FIRST 20 ROWS ONLY`)이고, 대량으로 조회가 필요하면 sub-agent로 조회를 한다. 결과가 1~수십 행인 집계에는 행 제한을 걸지 않는다. `submit_sql` 에는 20행 제한을 붙이지 않고 사용자가 요청한 상위 N건 제한만 남긴다. 전체 행을 보여 달라는 요청("전체", "모든", "N행")이 명시적일 때만 답변에 전체를 다루며, 그때도 큰 테이블은 조건을 함께 넣는다. `size:xs`·`size:s` 마스터의 전수 목록이 수천 행이면 일부만 보여 주고 가정에 밝힌다.
-- soft-delete·유효기간·플레이스홀더: `has:soft-delete` 면 삭제 플래그 필터를, `has:validity-period` 면 유효기간 조건(질문에 시점이 없으면 현재 유효)을 넣는다. `'00000000'` 같은 날짜, 금액 1/10,000 같은 플레이스홀더는 기간·비율 계산 전에 뺀다. 플래그가 `Y/N` 인지 `0/1` 인지는 `okf/references/code-value-samples.md` 로 확인한다.
+- soft-delete·유효기간·플레이스홀더: `has:soft-delete` 면 삭제 플래그 필터를, `has:validity-period` 면 유효기간 조건(질문에 시점이 없으면 현재 유효)을 넣는다. `'00000000'` 같은 날짜, 금액 1/10,000 같은 플레이스홀더는 기간·비율 계산 전에 뺀다. 플래그가 `Y/N` 인지 `0/1` 인지는 그 테이블 문서 `# Schema` 비고에서 확인한다.
 - PII: 비고 `PII` 컬럼은 SELECT 목록에 넣지 않는다.
 - 문자형 금액·수량: 타입이 `VARCHAR2` 인 금액·수량은 `TO_NUMBER(컬럼 DEFAULT NULL ON CONVERSION ERROR)` 로 바꿔 집계한다.
 - 통화: 통화 컬럼(`CURR`, `CURRENCY`, `CURR_CD`, `LOCAL_CURR` 등)이 있는 금액은 통화별로 GROUP BY 하거나 KRW·USD 환산 금액 컬럼으로 집계한다. 서로 다른 통화를 그대로 합산하지 않는다. 환율 테이블 조인은 `okf/joins/index.md` 의 직접 조인 금지 쌍을 피한다.

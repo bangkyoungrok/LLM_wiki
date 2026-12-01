@@ -91,7 +91,7 @@
 
 ### 근거와 가정
 
-- 근거: 사용한 테이블·컬럼(final_query 의 FROM/JOIN, 매핑 JOIN 은 `AIPORTAL.AI_UNS_LECAY_FILES` 로 표기) 또는 첨부 파일(파일명 + 시트 + 필터 조건), 비정형 문서(`title`·`_id_group` 또는 첨부 파일명), 읽은 OKF 문서 경로(예: `/schemas/APPADAMSUSER/tables/TI_BQMS840.md`)를 적는다. `references/sql-query.md` 「테이블 선택」의 기록 줄(`테이블 선택: 후보 … / 채택 … / 건너뛴 이유: …`)도 7 방법론에 적는다.
+- 근거: 사용한 테이블·컬럼(final_query 의 FROM/JOIN, 매핑 JOIN 은 `AIPORTAL.AI_UNS_LECAY_FILES` 로 표기) 또는 첨부 파일(파일명 + 시트 + 필터 조건), 비정형 문서(`title`·`_id_group` 또는 첨부 파일명), 읽은 OKF 문서 경로(예: `/schemas/ADAMSUSER/tables/TI_BQMS840.md`)를 적는다. `references/sql-query.md` 「테이블 선택」의 기록 줄(`테이블 선택: 후보 … / 채택 … / 건너뛴 이유: …`)도 7 방법론에 적는다.
 - 가정: 비교 포인트 해석, 키 값 확인에서 값을 뺀 경우(사유), 재호출로 대응시킨 행, 파일↔문서 키 값 대응 기준, 파싱 노이즈를 같은 값으로 본 표기 차이를 적는다.
 - 확인 필요: 문서 파싱이 불명확해 값을 확정하지 못한 경우, 첨부 파일의 일부 범위만 확인한 경우, 접속 DB 와 번들 차이에 걸린 경우(`references/sql-query.md` 「데이터베이스」 절)에만 적는다.
 - "위조·사기·부정"으로 단정하지 않는다. 값의 차이만 지적하고 감사 단서로 제시한다.

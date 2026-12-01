@@ -81,11 +81,11 @@ LEFT JOIN AIPORTAL.AI_UNS_LECAY_FILES m1
 질문: "견적 요청 QT25102793 의 예산이 연결 문서와 맞아?" (세션에 첨부 파일 없음)
 
 1. **입력 유형 결정 (게이트 확인)**: `sandbox_list_files`·`kb_read_pages` 로 첨부 파일이 없음을 확인 → 정형 쪽 = DB, 비정형 쪽 = 인덱스/DB → **입력 유형 D**.
-2. 베이스 질의 → `SELECT SITE_CD, REQ_NO, REQ_SEQ, CAMPAIGN_NM, BUDGET_AMT, CURR FROM APPADAMSUSER.TI_BQMS840 WHERE REQ_NO = 'QT25102793' ORDER BY REQ_NO` (키 컬럼 포함)
+2. 베이스 질의 → `SELECT SITE_CD, REQ_NO, REQ_SEQ, CAMPAIGN_NM, BUDGET_AMT, CURR FROM ADAMSUSER.TI_BQMS840 WHERE REQ_NO = 'QT25102793' ORDER BY REQ_NO` (키 컬럼 포함)
 3. `extract_target_key` → 입력 `["TI_BQMS840"]` → TI_BQMS840 의 키는 SITE_CD, REQ_NO, REQ_SEQ
 4. **매핑 JOIN** → `LEFT JOIN AIPORTAL.AI_UNS_LECAY_FILES m ON m.TARGET_TABLE='TI_BQMS840' AND m.KEY1=t.SITE_CD AND m.KEY2=t.REQ_NO AND (m.KEY3=t.REQ_SEQ OR m.KEY3 IN ('','N')) AND m.INDEXING_RESULT='S'` → 이 JOIN 포함 SQL 을 `execute_sql` 으로 실행해 연결 문서 존재 확인
 5. `submit_sql` (매핑 JOIN 포함 SQL) → 결과: `FILE_ID IS NOT NULL` 인 행 1건(비교 대상). 조건절에 REQ_NO 만 확정돼 decompose_query: `[{"TARGET_TABLE": "TI_BQMS840", "KEY2": "QT25102793", "QUERY_CONDITION": "{\"REQ_NO\": \"QT25102793\"}"}]`
 6. `unstructured_data_count` → 2건 (>0) → 진행
-7. `# Schema` 참조 → `okf/schemas/APPADAMSUSER/tables/TI_BQMS840.md` 의 `# Schema` 에서 `BUDGET_AMT` = 계획예산, `CURR` = 통화임을 확인(문서의 "Planned Budget" ↔ `BUDGET_AMT` 대응)
+7. `# Schema` 참조 → `okf/schemas/ADAMSUSER/tables/TI_BQMS840.md` 의 `# Schema` 에서 `BUDGET_AMT` = 계획예산, `CURR` = 통화임을 확인(문서의 "Planned Budget" ↔ `BUDGET_AMT` 대응)
 8. `fetch_unstructured_data` → 문서 2건 → 비교: 견적서 문서의 Planned Budget 350000 과 일치. 다른 문서(pdf)는 예산 값 없어 견적서 문서 기준으로 판정
 9. 답변 → `references/answer-format.md` 「답변 형식」 리포트: "QT25102793 의 예산 350,000 EUR 은 연결된 견적서 문서의 계획 예산과 일치합니다. (1건 중 1건 일치)"
