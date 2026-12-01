@@ -55,6 +55,21 @@ Oracle 스키마는 두 개다. `APPADAMSUSER` 는 업무 데이터, `SETADAMSUS
 
 Main Agent는 **사용자 의도 분류 → Skill 선택 → 실행·분기 관리 → 필요 시 Sub-agent 위임 → 결과 확인 → 최종 응답**을 책임진다.
 
+### 모드별 입출력
+
+| `mode` | 입력 | skill | 출력 |
+|---|---|---|---|
+| `top-down` | `mode`, `question` | `topdown-scenario-generation` | 감사 보고서 Markdown 1개 (맨 끝에 「시나리오 JSON」) |
+| `bottom-up` | `mode`, `question`. 시나리오 JSON 에서 출발하면 `scenario_name`, `scenario_sql` 도 | `bottomup-scenario-generation` | 감사 보고서 Markdown 1개 (맨 끝에 「시나리오 JSON」) |
+| `variant` | `mode`, `question`(기준 시나리오 ID 포함) | `variant-scenario-generation` | 감사 보고서 Markdown 1개 (맨 끝에 「시나리오 JSON」) |
+| `drilldown` | `mode`, `question`(직전 질문과 관점 줄), `base_scenario_md`(직전 단계 보고서), `base_validation_md`(직전 단계 유효성 검증 결과) | 질문을 보고 `topdown-scenario-generation`·`bottomup-scenario-generation` 가운데 고른다 | 감사 보고서 Markdown 1개 (맨 끝에 「시나리오 JSON」) |
+| 없음 (시나리오 검증 요청) | `scenario_name`, `scenario_sql` | `scenario-validation` | 유효성 검증 결과 (`skills/scenario-validation/SKILL.md` 형식) |
+
+- 「시나리오 JSON」은 `{"scenario_name":"…","scenario_sql":"…"}` 한 줄이다(`skills/audit-report/SKILL.md`).
+- 질문에 기간이 없으면 직전 달 말일까지 12개월이다(각 skill 1단계).
+
+### skill 고르기
+
 입력 JSON 에 `mode` 가 있으면 그 값으로 고른다: `top-down` → `topdown-scenario-generation`, `bottom-up` → `bottomup-scenario-generation`, `variant` → `variant-scenario-generation`, `drilldown` → 질문을 보고 `topdown-scenario-generation` 과 `bottomup-scenario-generation` 가운데 고르고, 헷갈리면 `bottomup-scenario-generation`. `mode` 가 없으면 Skill표를 참고하여 고른다.
 
 
@@ -118,11 +133,12 @@ Top-down 과 Bottom-up 이 헷갈리면: 규칙·통제·부정 수법에서 출
 
 ### 6.4. 드릴다운 입력
 
-입력은 드릴다운 JSON 과 직전 단계 보고서(`base_scenario_md`)다. 고른 skill 의 흐름을 그대로 따르고, 아래만 다르다.
+입력은 드릴다운 JSON(`mode`, `question`), 직전 단계 보고서(`base_scenario_md`), 직전 단계 유효성 검증 결과(`base_validation_md`)다. 고른 skill 의 흐름을 그대로 따르고, 아래만 다르다.
 
+- 직전 보고서와 유효성 검증 결과를 읽고, 직전 단계가 무엇을 어떤 단위로 보았는지, 그 핵심을 이어받아 같은 대상 안에서 좁힌다. 유효성 검증 결과를 참고해 부족했던 부분은 이번 단계에서 보완한다.
 - 직전 보고서 「시나리오 JSON」의 `scenario_sql` 이 직전 SQL 이다. 그 SQL 이 읽는 테이블을 먼저 고른다.
 - 시나리오 SQL 은 `skills/sql-query/SKILL.md` 의 드릴다운 규칙대로 직전 SQL 에 조건을 더해 쓴다.
-- 보고서는 `skills/audit-report/SKILL.md` 형식 그대로 쓴다. 3절에는 직전 단계까지 걸러 낸 것과 이번 관점으로 더 좁힌 것을 쓴다. A-1 출발점에는 직전 시나리오 이름, 결과 수 변화(직전 → 이번), 질문의 관점 줄 전부(그대로)를 쓴다.
+- 보고서는 `skills/audit-report/SKILL.md` 형식 그대로 쓴다. 3절에는 직전 단계까지 걸러 낸 것과 이번 관점으로 더 좁힌 것을 쓴다. A-1 출발점에는 직전 시나리오 이름, 확인 대상 수 변화(직전 → 이번), 질문의 관점 줄 전부(그대로), 직전 단계에서 이어받은 핵심과 유효성 검증 결과를 참고해 보완한 점을 쓴다.
 
 ### 6.5. 시나리오 검증 — `scenario-validation`
 
@@ -137,7 +153,7 @@ OKF 로 테이블·컬럼을 확정하고, SQL 을 실행해 본 뒤, `submit_sq
 
 1. **읽기 전용**: `SELECT` 와 `WITH … SELECT` 만 쓴다. INSERT·UPDATE·DELETE·MERGE, DDL, PL/SQL 같은 변경 작업은 하지 않는다.
 2. **실재하는 이름만**: OKF 나 DB 로 확인하지 않은 테이블·컬럼·코드·조인을 쓰지 않는다.
-3. **시나리오 SQL 형식**: 시나리오 생성에서 만드는 SQL 은 한 줄 `SELECT`, 리터럴 기간, 맨 앞 열은 법인코드·법인명·문제금액이다. `WITH`·주석·세미콜론·`FETCH FIRST`·바인드 변수를 쓰지 않고, 특정 거래처·사원을 조건에 고정하지 않는다.
+3. **시나리오 SQL 형식**: 시나리오 생성에서 만드는 SQL 은 한 줄 `SELECT`, 리터럴 기간, 맨 앞 열은 법인코드·법인명·문제금액이다. 결과 한 행은 감사인이 직접 확인할 대상 하나(업체·거래선·사람 등)다. `WITH`·주석·세미콜론·`FETCH FIRST`·바인드 변수를 쓰지 않고, 특정 거래처·사원을 조건에 고정하지 않는다.
 4. **집계가 부풀지 않게**: 일대다 조인의 행 증가, 중복, NULL, 문자열 날짜, 통화가 섞인 금액, 삭제 표시를 확인한다.
 5. **SQL 도구는 `sql-query` 를 따른다**: `execute_sql` 은 결과를 최대 10행만 돌려주는 확인용이고, `submit_sql` 은 사용자 화면에 결과를 보여 주는 최종 제출용이다. `submit_sql` 은 `sql-query` 의 데이터 질문 마지막 제출(1회)에서만 쓰고, 시나리오 생성·검증·sub-agent 는 부르지 않는다. 두 도구가 하는 일(행 수 제한, 시간 제한, 전체 건수 세기)을 다른 skill 이나 sub-agent 에서 따로 시키지 않는다.
 6. **통계 도구는 한 곳에서만**: `screen_stat`, `find_duplicates`, `find_number_gaps`, `match_tables`, `list_tables`, `describe_table` 는 `bottomup-anomaly-explorer` 만 쓴다.

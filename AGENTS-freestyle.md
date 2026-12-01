@@ -2,7 +2,7 @@
 
 ## 1. 프로젝트 개요
 
-사용자 요청에서 감사 시나리오를 만드는(Freestyle) 에이전트의 Wiki 다. 시나리오는 사용자 요청과 T2S 지식을 근거로 만든다. 지식은 `okf/` 와 `domain_knowledge/` 에 있고, 특정 일을 하는 기술은 `skills/`, 일부 단계를 맡는 sub-agent 는 `sub-agents/` 에 있다.
+사용자 요청에서 감사 시나리오를 만드는(Freestyle) 에이전트의 Wiki 다. 시나리오는 사용자 요청과 도메인 정보(도메인 page, 도메인 「테이블 목록」의 테이블 설명)와 T2S 지식을 근거로 만든다. 지식은 `okf/` 와 `domain_knowledge/` 에 있고, 특정 일을 하는 기술은 `skills/`, 일부 단계를 맡는 sub-agent 는 `sub-agents/` 에 있다.
 
 main-agent 는 요청을 읽고 필요한 상황에 맞는 skill 을 불러 쓴다. Sub-agent 는 skill 이 정한 단계에서만 부른다.
 
@@ -78,7 +78,7 @@ Sub-agent 는 이 대화를 보지 못한다. 맡길 때는 그 sub-agent 정의
 
 | 요청 | skill |
 |---|---|
-| 사용자가 점검 내용·조건을 직접 말해 감사 시나리오를 만들어 달라("…인 경우를 추출해줘", "…이 있는지 확인해줘") | `freestyle-scenario-generation` |
+| 사용자가 점검 내용·조건을 직접 말해 감사 시나리오를 만들어 달라("…인 경우를 추출해줘", "…이 있는지 확인해줘", "… 업무 패턴을 탐색해줘") | `freestyle-scenario-generation` |
 | 시나리오(`scenario_name`, `scenario_sql`)가 포털 등록 후보로 적합한지 판정해 달라 | `scenario-validation` |
 | 데이터 조회·집계·목록·구조 질문 | `sql-query` |
 | 업무 개념 설명 같은 일반 질문 | skill 없이 필요한 Wiki 문서를 읽고 답한다. DB 값이 꼭 필요할 때만 `sql-query` |
@@ -92,9 +92,9 @@ Sub-agent 는 이 대화를 보지 못한다. 맡길 때는 그 sub-agent 정의
 
 ### 6.1. Freestyle — `freestyle-scenario-generation`
 
-1. 질문 이해 (main-agent): 도메인·테이블을 정하고 점검 의도를 쓴다.
+1. 질문 이해 (main-agent): 도메인 page 와 「테이블 목록」 설명을 읽고 테이블을 정하고 점검 의도를 쓴다.
 2. T2S 그라운딩 (main-agent): T2S 지식(규칙·예제, 감사 시나리오 감사 포인트)으로 질문을 감사 포인트와 테이블에 연결한다.
-3. 시나리오 탐색 (main-agent): 시나리오 SQL 을 만들어 실행하고, 쓸 만할 때까지 고친다.
+3. 시나리오 탐색 (main-agent): 시나리오 SQL 을 만들어 실행하고, 쓸 만할 때까지 고친다. 질문이 거래 간 관계·반복·비교·도메인 경계 탐색을 말하면 그 방향의 SQL 로 쓴다.
 4. 보고서 (`audit-report`)
 
 시나리오 탐색은 main-agent 가 직접 하고, 시나리오 SQL 은 `sql-query` 에 적힌 시나리오 SQL 쓰는 법을 따른다.
