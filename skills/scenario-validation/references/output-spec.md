@@ -24,7 +24,7 @@
 | `verdicts[].row_count` | integer \| null | 시나리오 SQL 실행 결과의 실제 행 수(도구가 자르기 전, 「실행 결과 기록」). 실행하지 않았거나 행 수를 확인하지 못했으면 null | |
 | `verdicts[].unexplained_count` | integer \| null | 소명이 필요한 건수. 모든 소명 조건을 빼고 남은, 정상으로 설명되지 않은 건수다. 모두 소명되면 0. 금전 손실 가능성이 없어 `EXPLAINED` 가 되면 0. 소명 확인을 하지 않았으면 null | |
 | `verdicts[].evaluation` | object \| null | 평가 항목 결과. `items` 는 E1~E20 의 1(O)/0(X), `total` 은 1 의 개수. 평가하지 않았으면 null | |
-| `verdicts[].explained_conditions` | string[] | 소명 조건마다 업무 말 한 줄(물리명·SQL·코드값 없이). 금전 손실 가능성이 없으면 `"소명되지 않은 건에 금전 손실 가능성 없음"` 을 넣는다. 없으면 `[]` | 드릴다운에서 제외할 조건 |
+| `verdicts[].explained_conditions` | string[] | 소명 조건마다 업무 말 한 줄(물리명·SQL·코드값 없이). 금전 손실 가능성이 없으면 `"소명되지 않은 건에 금전 손실 가능성 없음"` 을 넣는다. 없으면 `[]` | 드릴다운 질의 생성의 패턴 고르기(소명 조건으로 좁히는 패턴은 고르지 않음) |
 | `verdicts[].reason` | string | 판정 근거 1~2문장. 「reason」 형식 | |
 
 > 데이터 사전 대조(`bundle_check`), 소명 근거별 확인 내용, 소명 조건별 건수, 평가 근거, 중복 판별 대상(`duplicate_of`)은 JSON 에 담지 않는다. 이 내용은 각각 Markdown 의 「데이터 사전 대조」, 「소명 확인」, 「평가 항목」, 「중복 판별」 절에 표·문장으로 둔다.

@@ -53,7 +53,7 @@ SQL 을 쓰고 실행하는 방법은 이 skill 한 곳에 있다. 다른 skill 
 | 삭제 표시·유효기간 | `has:soft-delete` → 삭제 플래그 조건, `has:validity-period` → 유효기간 조건. `Y/N` 인지 `0/1` 인지는 `okf/references/code-value-samples.md` |
 | 임시값 | `'00000000'` 날짜, 금액 1/10,000 등은 기간·비율 계산 전에 뺀다 |
 | 문자형 금액 | `TO_NUMBER(c DEFAULT NULL ON CONVERSION ERROR)` 로 바꿔 집계 |
-| 통화 | 통화 컬럼이 있으면 통화별로 나누거나 KRW·USD 환산 컬럼을 쓴다. 다른 통화를 그대로 합하지 않는다 |
+| 통화 | 통화 컬럼이 있으면 통화별로 나누거나 KRW·USD 환산 컬럼을 쓴다. 다른 통화를 그대로 합하지 않는다. 문제 금액의 통화 선택 우선순위는 `okf/t2s/rules/currency.md` 대로: ① KRW 환산 컬럼(`*_KAMT`, `*_KRW`, `KR_AMT` 등) → ② USD 환산 컬럼(`*_UAMT`, `*_USD`, `US_AMT` 등) → ③ 둘 다 없으면 현지 금액을 `TI_MT_EXCHRATE`(`KR_AMT` 환율)로 KRW 환산. 환산 기준일(환율 기준일)은 점검 조건·참고에 밝힌다. 환율에 없는 통화는 환산하지 않고 원 통화를 쓰고 참고에 밝힌다 |
 | 단가 | 한글명에 '단가' 가 있으면 합계 금액이 아니다. 금액 = 단가 × 수량 |
 | 코드 vs 라벨 | 같은 상태가 코드인 컬럼과 라벨인 컬럼이 있다. `okf/codes/` 와 T2S 힌트로 확인 |
 | 필수 열 | 시나리오 SQL 과 행 단위 목록 조회는 맨 앞에 법인코드, 법인명(테이블에 없으면 법인 기준 테이블을 LEFT JOIN, `okf/t2s/rules/naming.md`), 문제 금액 순으로 둔다. 건수·합계 같은 집계에는 적용하지 않는다 |

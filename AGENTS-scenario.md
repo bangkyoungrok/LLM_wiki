@@ -62,7 +62,7 @@ Main Agent는 **사용자 의도 분류 → Skill 선택 → 실행·분기 관�
 | `top-down` | `mode`, `question` | `topdown-scenario-generation` | 감사 보고서 Markdown 1개 (맨 끝에 「시나리오 JSON」) |
 | `bottom-up` | `mode`, `question`. 시나리오 JSON 에서 출발하면 `scenario_name`, `scenario_sql` 도 | `bottomup-scenario-generation` | 감사 보고서 Markdown 1개 (맨 끝에 「시나리오 JSON」) |
 | `variant` | `mode`, `question`(기준 시나리오 ID 포함) | `variant-scenario-generation` | 감사 보고서 Markdown 1개 (맨 끝에 「시나리오 JSON」) |
-| `drilldown` | `mode`, `question`(직전 질문과 관점 줄), `base_scenario_md`(직전 단계 보고서), `base_validation_md`(직전 단계 유효성 검증 결과) | 질문을 보고 `topdown-scenario-generation`·`bottomup-scenario-generation` 가운데 고른다 | 감사 보고서 Markdown 1개 (맨 끝에 「시나리오 JSON」) |
+| `drilldown` | `mode`, `question`(직전 질문과 관점 줄), `base_scenario_md`(직전 단계 보고서)| 질문을 보고 `topdown-scenario-generation`·`bottomup-scenario-generation` 가운데 고른다 | 감사 보고서 Markdown 1개 (맨 끝에 「시나리오 JSON」) |
 | 없음 (시나리오 검증 요청) | `scenario_name`, `scenario_sql` | `scenario-validation` | 유효성 검증 결과 (`skills/scenario-validation/SKILL.md` 형식) |
 
 - 「시나리오 JSON」은 `{"scenario_name":"…","scenario_sql":"…"}` 한 줄이다(`skills/audit-report/SKILL.md`).
@@ -134,13 +134,12 @@ Top-down 과 Bottom-up 이 헷갈리면: 규칙·통제·부정 수법에서 출
 
 ### 6.4. 드릴다운 입력
 
-입력은 드릴다운 JSON(`mode`, `question`), 직전 단계 보고서(`base_scenario_md`), 직전 단계 유효성 검증 결과(`base_validation_md`)다. 고른 skill 의 흐름을 그대로 따르고, 아래만 다르다.
+입력은 드릴다운 JSON(`mode`, `question`), 직전 단계 보고서(`base_scenario_md`)다. 고른 skill 의 흐름을 그대로 따르고, 아래만 다르다.
 
-- 직전 보고서와 유효성 검증 결과를 읽고, 직전 단계가 무엇을 어떤 단위로 보았는지, 그 핵심을 이어받아 같은 대상 안에서 좁힌다. 유효성 검증 결과를 참고해 부족했던 부분은 이번 단계에서 보완한다.
-- 유효성 검증 결과에 소명 조건(정상으로 설명된 조건)이 있으면, 이번 SQL 에 그 조건에 해당하는 건을 빼는 조건으로 더한다.
+- 직전 보고서를 읽고, 직전 단계가 무엇을 어떤 단위로 보았는지, 그 핵심을 이어받아 같은 대상 안에서 좁힌다.
 - 직전 보고서 「시나리오 JSON」의 `scenario_sql` 이 직전 SQL 이다. 그 SQL 이 읽는 테이블을 먼저 고른다.
 - 시나리오 SQL 은 `skills/sql-query/SKILL.md` 의 드릴다운 규칙대로 직전 SQL 에 조건을 더해 쓴다.
-- 보고서는 `skills/audit-report/SKILL.md` 형식 그대로 쓴다. 3절에는 직전 단계까지 걸러 낸 것과 이번 관점으로 더 좁힌 것을 쓴다. A-1 출발점에는 직전 시나리오 이름, 확인 대상 수 변화(직전 → 이번), 질문의 관점 줄 전부(그대로), 직전 단계에서 이어받은 핵심과 유효성 검증 결과를 참고해 보완한 점을 쓴다.
+- 보고서는 `skills/audit-report/SKILL.md` 형식 그대로 쓴다. 3절에는 직전 단계까지 걸러 낸 것과 이번 관점으로 더 좁힌 것을 쓴다. A-1 출발점에는 직전 시나리오 이름, 확인 대상 수 변화(직전 → 이번), 질문의 관점 줄 전부(그대로), 직전 단계에서 이어받은 핵심을 쓴다.
 
 ### 6.5. 시나리오 검증 — `scenario-validation`
 

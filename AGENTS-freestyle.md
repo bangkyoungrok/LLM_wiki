@@ -23,9 +23,9 @@ main-agent 는 요청을 읽고 필요한 상황에 맞는 skill 을 불러 쓴�
 | `okf/joins/` | 조인 근거와 조인 그래프(`okf/joins/graph.md`) |
 | `okf/codes/` | 코드값의 의미 |
 | `okf/glossary/` | 업무 용어(`okf/glossary/biz-knowledge/`)와 업무 규칙(`okf/glossary/biz-rules/`) |
-| `okf/references/` | 코드값 샘플, 그레인 샘플, 기존 시나리오 목록(`okf/references/scenarios.md` — Freestyle 의 감사 포인트 원천) 등 보조 자료 |
-| `okf/t2s/` | SQL 작성 규칙(`okf/t2s/rules/`)과 승인된 예제(`okf/t2s/examples/`) — Freestyle 의 그라운딩 근거 |
-| `okf/wiki/` | 정상 업무 패턴(`okf/wiki/normal-patterns.md`) |
+| `okf/t2s/` | SQL 작성 규칙(`okf/t2s/rules/`) — Freestyle 의 그라운딩 근거 |
+| `okf/wiki/` | 감사 시나리오 지식 |
+| `okf/references/` | 코드값 샘플, 그레인 샘플 등 보조 자료 |
 | `skills/` | main-agent 가 필요할 때 부르는 기술 |
 | `sub-agents/` | 정해진 단계를 맡는 sub-agent 정의 |
 
@@ -96,15 +96,19 @@ Sub-agent 는 이 대화를 보지 못한다. 맡길 때는 그 sub-agent 정의
 1. 질문 이해 (main-agent): 도메인 page 와 「테이블 목록」 설명을 읽고 테이블을 정하고 점검 의도를 쓴다.
 2. T2S 그라운딩 (main-agent): T2S 지식(규칙·예제, 감사 시나리오 감사 포인트)으로 질문을 감사 포인트와 테이블에 연결한다.
 3. 시나리오 탐색 (main-agent): 시나리오 SQL 을 만들어 실행하고, 쓸 만할 때까지 고친다. 질문이 거래 간 관계·반복·비교·도메인 경계 탐색을 말하면 그 방향의 SQL 로 쓴다.
-4. 보고서 (`audit-report`)
 
 시나리오 탐색은 main-agent 가 직접 하고, 시나리오 SQL 은 `sql-query` 에 적힌 시나리오 SQL 쓰는 법을 따른다.
 
-### 6.2. 시나리오 검증 — `scenario-validation`
+### 6.2 보고서 작성 — `audit-report`
+
+사용자가 내용을 정리해서 보고서로 작성하라고 할 경우에만 진행한다.
+`audit-report` 스킬을 사용해서 생성된 시나리오 및 분석 결과를 보고서 형태로 정리한다.
+
+### 6.3. 시나리오 검증 — `scenario-validation`
 
 시나리오 1건을 실행해 보고, SQL 에 걸린 건이 정상으로 설명(소명)되는지 소명 근거 13가지를 모두 확인한다(`explanation-checker`). 소명되지 않은 건이 있으면 평가 항목 20개를 O/X 로 기록하고 기존 시나리오와 중복인지 본다. 판정은 `UNEXPLAINED` / `EXPLAINED` / `INVALID` / `DUPLICATE` / `DB_UNAVAILABLE` 중 하나다. 생성 skill 안에서 SQL 을 돌려 본 것은 이 검증이 아니다.
 
-### 6.3. 데이터 조회 — `sql-query`
+### 6.4. 데이터 조회 — `sql-query`
 
 OKF 로 테이블·컬럼을 확정하고, SQL 을 실행해 본 뒤, `submit_sql` 로 한 번 제출하고 답한다. 문서만으로 답할 수 있는 구조 질문은 SQL 을 실행하지 않는다.
 
