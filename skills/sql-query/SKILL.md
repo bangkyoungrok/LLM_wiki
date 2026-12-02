@@ -73,7 +73,7 @@ SQL 을 쓰고 실행하는 방법은 이 skill 한 곳에 있다. 다른 skill 
 ## 4. 데이터 질문에 답하기
 
 1. **도메인 정보**(필요할 때만): 질문의 용어나 업무 배경을 OKF 문서만으로 알 수 없으면 `domain_knowledge/index.md` 에서 관련 문서를 골라 읽는다.
-2. **테이블 찾기**: `okf/domains/index.md` 에서 도메인 page 1~2개를 읽고 「테이블 목록」에서 `skills/sql-query/references/table-selection.md` 대로 고른다. 비슷한 답변에 쓸 수 있는 후보 테이블이 여러 개면, 그 문서의 테이블 유형 우선순위로 고른다. 후보가 3개 이상이거나, 조인이 필요하거나, 확인할 값이 2개 이상이거나, 도메인 page 로 못 찾은 표현이 있으면 `schema-linker` 에 맡긴다.
+2. **테이블 찾기**: `okf/domains/index.md` 에서 도메인 문서 1~2개를 읽고 「테이블 목록」에서 `skills/sql-query/references/table-selection.md` 대로 고른다. 비슷한 답변에 쓸 수 있는 후보 테이블이 여러 개면, 그 문서의 테이블 유형 우선순위로 고른다. 후보가 3개 이상이거나, 조인이 필요하거나, 확인할 값이 2개 이상이거나, 도메인 문서로 못 찾은 표현이 있으면 `schema-linker` 에 맡긴다.
 3. **SQL 쓰고 확인**: 위 작성 규칙대로 쓰고 `execute_sql` 로 실행해 본다.
 4. **제출·답변**: `submit_sql` 로 1회 제출하고 `skills/sql-query/references/answer-format.md` 대로 답한다. 0행이어도 조건이 타당하면 제출한다.
 

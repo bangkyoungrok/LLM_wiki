@@ -5,7 +5,7 @@
 ## 절차
 
 0. 테이블 선택: 아래 「테이블 선택」절 대로 쓸 테이블을 고른다. 「테이블 선택」 3의 후보 확인 위임 기준에 해당하면 후보 확인을 `term-grounding` 에 맡기고, 돌려받은 테이블 정보 카드로 직접 고른 뒤 3단계로 간다(위임 형식은 `references/delegation.md`).
-1. 테이블·컬럼 확정(schema linking): 「테이블 선택」에서 고른 테이블의 문서(`okf/schemas/<OWNER>/tables/<TABLE>.md`, 뷰는 `views/`. 이미 읽었으면 다시 읽지 않는다)에서 질문의 대상, 지표, 기간, 조건, 구분을 가리키는 표현마다 `# Schema` 의 컬럼명과 한글명에서 컬럼을 찾고(질문의 표현이 그대로 없으면 같은 뜻의 컬럼을 넓게 찾는다), 아래 「테이블 문서 읽는 법」으로 처리한다. 비슷한 질문이 `okf/t2s/examples/` 에 있으면 그 사용 테이블과 조건을 견본으로 삼는다.
+1. 테이블·컬럼 확정(schema linking): 「테이블 선택」에서 고른 테이블의 문서(`okf/schemas/<OWNER>/tables/<TABLE>.md`, 뷰는 `views/`. 이미 읽었으면 다시 읽지 않는다)에서 질문의 대상, 지표, 기간, 조건, 구분을 가리키는 표현마다 `# Schema` 의 컬럼명과 한글명에서 컬럼을 찾고(질문의 표현이 그대로 없으면 같은 뜻의 컬럼을 넓게 찾는다), 아래 「테이블 문서 읽는 법」으로 처리한다. 비슷한 질문이 `okf/t2s/examples/` 에 있으면 그 사용 테이블과 조건을 참고 예시로 삼는다.
 2. 조인 확정: 여러 테이블이면 테이블 문서의 `# Joins` 절에서 조인 문서를 열어 조건을 정하고, 문서가 없으면 아래 「조인」 절의 2단계 검증을 `execute_sql` 으로 한다.
 3. 값 확인(value linking): 질문에 나온 값(코드, 번호, 이름, 상태)이 어느 컬럼 값인지, 코드인지 한글 라벨인지 테이블 문서(`# T2S 힌트`, 코드/참조 열)와 `okf/codes/` 문서, `ADAMSUSER.TI_BQMS006_COMMCODE`(공통코드마스터)로 정해지지 않으면 `execute_sql` 으로 조회해 확인한다(아래 값 확인 SQL 예시).
 4. 작성: 작성 규칙에 따라 질문에 답하는 SQL 한 개를 쓴다.
@@ -28,15 +28,15 @@ OKF 문서 안의 링크는 번들 루트 기준 절대경로(`/schemas/...`)로
 
 | 경로 | 내용 | 쓰는 때 |
 |---|---|---|
-| `okf/domains/index.md` → 도메인 page | 업무 도메인 목록. 도메인 page 에 프로세스, 조회 기준, 「## 테이블 목록」(테이블 · 유형 (table_type) · 설명) | 데이터·비교 요청에서 가장 먼저. 후보 테이블 고르기(`sql-query` 「테이블 선택」) |
-| `okf/schemas/index.md` → `okf/schemas/<OWNER>/index.md` → 테이블 문서(`tables/`, `views/`) | OWNER 목록, OWNER 별 테이블·뷰 목차(분류별 한 줄 설명), 테이블 문서(frontmatter `query_name`·`primary_key`·`tags`·`table_type`·`row_count`, `# Schema`, `# Joins`, `# T2S 힌트`, 그레인) | 목록 질문. 도메인 page 로 후보를 찾지 못한 표현. 테이블·컬럼 확정의 유일한 근거 |
+| `okf/domains/index.md` → 도메인 문서 | 업무 도메인 목록. 도메인 문서에 프로세스, 조회 기준, 「## 테이블 목록」(테이블 · 유형 (table_type) · 설명) | 데이터·비교 요청에서 가장 먼저. 후보 테이블 고르기(`sql-query` 「테이블 선택」) |
+| `okf/schemas/index.md` → `okf/schemas/<OWNER>/index.md` → 테이블 문서(`tables/`, `views/`) | OWNER 목록, OWNER 별 테이블·뷰 목차(분류별 한 줄 설명), 테이블 문서(frontmatter `query_name`·`primary_key`·`tags`·`table_type`·`row_count`, `# Schema`, `# Joins`, `# T2S 힌트`, 그레인) | 목록 질문. 도메인 문서로 후보를 찾지 못한 표현. 테이블·컬럼 확정의 유일한 근거 |
 | `okf/joins/index.md` → `okf/joins/<OWNER>/` 조인 문서 | 허브 테이블, 직접 조인 금지 쌍, 조인 1건 문서(`usable`, `cardinality`, `cartesian_risk`, `join_type_hint`, `fanout`) | 조인이 필요할 때. 다단계 경로는 테이블 문서 `# Joins` 절로 먼저 찾고, 전체 인접 목록(`okf/joins/graph.md`, 300줄 이상)은 그래도 못 찾을 때만 |
 | `okf/codes/index.md` → 코드 문서 | 코드 컬럼의 DB 실측값 | 코드값 조건. 코드 문서가 없으면 테이블 문서의 코드/참조 열·`# T2S 힌트` 가 가리키는 코드 마스터를 조회한다 |
 | `okf/glossary/index.md`, `okf/glossary/biz-rules/index.md` | 업무 용어 ↔ 컬럼 매핑, 업무 지식 글, 업무 매뉴얼 프로세스 규칙(도메인별 수십~수백 건) | 테이블을 고른 뒤, 약어·법인명 같은 값이 어느 컬럼인지 테이블 문서로 정해지지 않을 때. 프로세스 뜻이 필요하면 biz-rules index 에서 해당 도메인 문서 1~2개만. **테이블을 고르는 데는 쓰지 않는다** |
-| `okf/t2s/index.md` → `okf/t2s/rules/`, `okf/t2s/examples/` | 질의 규칙 10종(선택 전용, 테이블 선택, 이름, 행 수, 날짜, soft-delete·유효기간, 큰 테이블, PII, 조인, 결과 해석)과 사람이 승인한 질문-SQL 예제 | 테이블 선택 때는 `okf/t2s/rules/table-selection.md` 를 반드시 읽는다. 다른 규칙은 `sql-query` 의 요지로 정해지지 않을 때만 index 로 골라 읽는다. 예제는 테이블·조건·조인의 견본 |
+| `okf/t2s/index.md` → `okf/t2s/rules/`, `okf/t2s/examples/` | 질의 규칙 10종(선택 전용, 테이블 선택, 이름, 행 수, 날짜, soft-delete·유효기간, 큰 테이블, PII, 조인, 결과 해석)과 사람이 승인한 질문-SQL 예제 | 테이블 선택 때는 `okf/t2s/rules/table-selection.md` 를 반드시 읽는다. 다른 규칙은 `sql-query` 의 요지로 정해지지 않을 때만 index 로 골라 읽는다. 예제는 테이블·조건·조인의 참고 예시 |
 | `okf/references/` | `tag-vocabulary.md`(frontmatter 태그 `size:`, `has:` 등의 뜻), `join-verification.md`(조인 검증 절차), `access-scope.md`(접근 범위) | 태그 뜻이 헷갈릴 때, 조인을 검증할 때, 접근 범위를 확인할 때 |
 
-- 탐색 순서: `okf/domains/index.md` 에서 업무에 맞는 도메인 page → 그 page 의 「## 테이블 목록」으로 테이블 선택(`sql-query` 「테이블 선택」 절) → 고른 테이블 문서 → 조인이 필요하면 테이블 문서의 `# Joins` 절에서 조인 문서. 도메인 page 로 후보를 찾지 못한 표현만 OWNER 목차를 보고, 목차로도 찾지 못할 때만 폴더 경로(`okf/schemas/<OWNER>/tables/`)로 파일 목록을 조회한다. 링크는 2단계까지만 따라간다.
+- 탐색 순서: `okf/domains/index.md` 에서 업무에 맞는 도메인 문서 → 그 문서의 「## 테이블 목록」으로 테이블 선택(`sql-query` 「테이블 선택」 절) → 고른 테이블 문서 → 조인이 필요하면 테이블 문서의 `# Joins` 절에서 조인 문서. 도메인 문서로 후보를 찾지 못한 표현만 OWNER 목차를 보고, 목차로도 찾지 못할 때만 폴더 경로(`okf/schemas/<OWNER>/tables/`)로 파일 목록을 조회한다. 링크는 2단계까지만 따라간다.
 - OKF 안에 없는 파일(목차에만 있고 문서가 없는 테이블, 없는 참고 문서)는 「번들에 없음」으로 두고 멈추지 않는다.
 - 같은 단계에서 필요한 문서는 한 응답에서 함께 읽고, 같은 대화에서 이미 읽은 문서는 다시 읽지 않는다.
 
@@ -60,14 +60,14 @@ OKF 문서 안의 링크는 번들 루트 기준 절대경로(`/schemas/...`)로
 쓸 테이블은 문서만 보고 아래 순서로 고른다. 우선순위는 `okf/t2s/rules/table-selection.md` 를 읽고 따르며, 이 절은 그 규칙을 적용하는 방법이다. 고르는 일은 main agent 가 한다. subagent 는 넘겨받은 테이블이나 후보를 쓰고 이 절차로 다시 고르지 않는다.
 
 1. 후보 모으기
-   - 업무에 맞는 도메인 page(`okf/domains/<도메인>.md`, 목록은 `okf/domains/index.md`)를 고른다. 두 업무에 걸치면 2개까지 본다.
-   - 그 page 의 「## 테이블 목록」 표(`| 테이블 | 유형 (table_type) | 설명 (table_rule) |`)에서 아래를 모두 후보로 적는다. 하나만 고르지 않는다.
+   - 업무에 맞는 도메인 문서(`okf/domains/<도메인>.md`, 목록은 `okf/domains/index.md`)를 고른다. 두 업무에 걸치면 2개까지 본다.
+   - 그 문서의 「## 테이블 목록」 표(`| 테이블 | 유형 (table_type) | 설명 (table_rule) |`)에서 아래를 모두 후보로 적는다. 하나만 고르지 않는다.
      - 설명이 질문의 대상·지표·조건과 맞는 테이블
      - 유형이 「종합리포트」·「리포트」인 테이블 전부. 여러 테이블을 합친 결합 테이블이라 설명이 출처 위주로 적혀 있어도 넣는다
-   - 도메인 page 로 찾지 못한 표현이 있으면 그 표현만 OWNER 목차(`okf/schemas/<OWNER>/index.md`)에서 후보를 더한다.
+   - 도메인 문서로 찾지 못한 표현이 있으면 그 표현만 OWNER 목차(`okf/schemas/<OWNER>/index.md`)에서 후보를 더한다.
     - 「시나리오」 유형과 테이블 문서 링크가 없는 테이블(예: 「(접근 범위 밖)」 표시)은 뺀다.
-    - 비슷한 이름에서 추정한 테이블명(목록에 841만 있어도 840을 짐작하는 식)은 후보가 아니다. 후보는 도메인 page 「## 테이블 목록」과 OWNER 목차에 실재하는 이름만 쓴다.
-   - 도메인 page 의 「## 테이블과 조회 기준」 글 목록, 「## 관련 업무 지식」(`okf/glossary/index.md` 의 업무 지식 글), `okf/glossary/biz-rules/`(업무 매뉴얼 규칙)와 그 「관련 테이블」, 용어집은 후보를 모으는 데 쓰지 않는다. 업무 뜻이 헷갈릴 때만 `okf/glossary/index.md` 로 글 하나를 고르고, 프로세스 규칙이 필요하면 `okf/glossary/biz-rules/index.md` 에서 해당 도메인 문서 1~2개만 읽는다.
+    - 비슷한 이름에서 추정한 테이블명(목록에 841만 있어도 840을 짐작하는 식)은 후보가 아니다. 후보는 도메인 문서 「## 테이블 목록」과 OWNER 목차에 실재하는 이름만 쓴다.
+   - 도메인 문서의 「## 테이블과 조회 기준」 글 목록, 「## 관련 업무 지식」(`okf/glossary/index.md` 의 업무 지식 글), `okf/glossary/biz-rules/`(업무 매뉴얼 규칙)와 그 「관련 테이블」, 용어집은 후보를 모으는 데 쓰지 않는다. 업무 뜻이 헷갈릴 때만 `okf/glossary/index.md` 로 글 하나를 고르고, 프로세스 규칙이 필요하면 `okf/glossary/biz-rules/index.md` 에서 해당 도메인 문서 1~2개만 읽는다.
 2. 순서 정하기: `table-selection.md` 의 유형 순서로 후보를 늘어놓는다. 유형은 표의 「유형 (table_type)」 칸(빈칸은 유형 없음)에서, OWNER 목차에서 더한 후보는 테이블 문서 frontmatter 의 `table_type` 에서 읽는다.
 3. 고르기(앞 순서부터)
    - 앞선 후보부터 테이블 문서를 열어(한 응답에 2~3개씩), 필요한 개념(대상, 지표, 조건, 구분, 기간)마다 그것을 담는 컬럼이 `# Schema` 에 있는지 본다. 한글명이 질문 표현과 글자로 같지 않아도 같은 뜻이면 담는 것으로 본다.
@@ -197,7 +197,7 @@ SQL 실행과 검증은 `execute_sql`(시험 실행)과 `submit_sql`(제출)으�
 - 조회 전용: Oracle SQL 을 SELECT 또는 WITH … SELECT 로 시작하는 한 문장만, 세미콜론 없이 쓴다. INSERT·UPDATE·DELETE·MERGE·TRUNCATE, CREATE·ALTER·DROP·COMMENT ON, GRANT·REVOKE, PL/SQL 블록(DECLARE·BEGIN)·CALL, `DBMS_*`·`UTL_*` 호출, EXPLAIN PLAN, FOR UPDATE 는 쓰지 않는다. 집계(COUNT, SUM, GROUP BY)는 조회이므로 쓴다. 사용자가 데이터 수정·생성을 요구하면 SQL 을 만들지 않고 조회 전용이라 할 수 없다고 답한다.
 - 이름: FROM·JOIN 이름은 테이블·뷰 문서 frontmatter 의 `query_name`(`OWNER.OBJECT`, 예: `ADAMSUSER.TI_BQMS005_INFA_QT`)만 쓴다. OWNER 를 빼거나 시노님·뷰 이름을 추측하지 않는다. 컬럼은 `# Schema` 표의 원본 이름 그대로 쓰고(한글 컬럼명 `선정여부` 도 그대로), 표에 없는 컬럼은 없는 것으로 본다. 공백·특수문자가 있는 컬럼만 큰따옴표로 감싼다. 테이블 별칭은 `AS` 없이(`FROM ADAMSUSER.TI_BQMS005_INFA_QT a`), 컬럼 별칭에만 `AS` 를 쓴다. `SELECT *` 는 쓰지 않는다.
 - 출력되는 행 수를 제한하려면 `LIMIT` 대신 `FETCH FIRST n ROWS ONLY` 를 쓴다. 문자열 값은 작은따옴표로 감싸고, 빈 문자열 조건은 `IS NULL` 로 쓴다(Oracle 에서 `''` 는 NULL).
-- 기간·코드·업체 같은 입력값은 SQL 안에 리터럴로 넣는다. `okf/t2s/index.md` 에 적힌 예제(`okf/t2s/examples/`)의 SQL 은 테이블·조건·조인의 견본으로 쓰고, 입력값과 날짜 범위는 이 규칙대로 쓴다.
+- 기간·코드·업체 같은 입력값은 SQL 안에 리터럴로 넣는다. `okf/t2s/index.md` 에 적힌 예제(`okf/t2s/examples/`)의 SQL 은 테이블·조건·조인의 참고 예시로 쓰고, 입력값과 날짜 범위는 이 규칙대로 쓴다.
 - 집계는 `GROUP BY` 를 쓰고, SELECT 의 비집계 컬럼을 모두 GROUP BY 에 넣는다. 집계식과 계산식에는 사용자가 이해할 수 있는 alias 를 붙인다.
 - CTE 와 서브쿼리를 쓸 수 있지만 기반 데이터가 어떤 실제 테이블에서 오는지 분명해야 한다. 여러 지표가 필요해도 하나의 SQL 에 담는다(`submit_sql` 은 1회).
 - **질문에 답하는 SQL 에는 모두 ORDER BY 를 넣는다(값 확인과 데이터 확인용 조회는 예외).** 정렬 기준은 질문에 명시된 것, 없으면 날짜 → 금액 → 시간 순이며, 결과에 없는 컬럼은 건너뛴다.
