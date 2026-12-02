@@ -24,7 +24,7 @@
 | `verdicts[].scenario_name` | string | 입력 받은 이름 그대로. 입력이 없으면 `""` | |
 | `verdicts[].verdict` | string | `UNEXPLAINED` / `EXPLAINED` / `INVALID` / `DUPLICATE` / `DB_UNAVAILABLE` (SKILL.md 판정표) | 드릴다운 질의 생성의 멈춤 확인(`UNEXPLAINED` 가 아니면 멈춤) |
 | `verdicts[].row_count` | integer \| null | 시나리오 SQL 실행 결과의 실제 행 수(도구가 자르기 전, 「SQL 실행 결과(3절)」). 실행하지 않았거나 행 수를 확인하지 못했으면 null | |
-| `verdicts[].unexplained_count` | integer \| null | 소명이 필요한 건수. 모든 소명 조건을 빼고 남은, 정상으로 설명되지 않은 건수다. 모두 소명되면 0. 금전 손실 가능성이 없어 `EXPLAINED` 가 되면 0. 소명 확인을 하지 않았으면 null | |
+| `verdicts[].unexplained_count` | integer \| null | 소명이 필요한 건수. 시나리오 SQL 결과 행(확인 대상) 단위로, 모든 소명 조건을 빼고 남은 정상으로 설명되지 않은 결과 행 수다. `row_count` 보다 클 수 없다. 모두 소명되면 0. 금전 손실 가능성이 없어 `EXPLAINED` 가 되면 0. 소명 확인을 하지 않았으면 null | |
 | `verdicts[].evaluation` | object \| null | 평가 항목 결과. `items` 는 E1~E20 의 1(O)/0(X), `total` 은 1 의 개수. 평가하지 않았으면 null | |
 | `verdicts[].explained_conditions` | string[] | 소명 조건마다 물리명·SQL·코드값 없이 쓴 한 줄. 금전 손실 가능성이 없으면 `"소명되지 않은 건에 금전 손실 가능성 없음"` 을 넣는다. 없으면 `[]` | 드릴다운 질의 생성의 패턴 고르기(소명 조건으로 좁히는 패턴은 고르지 않음) |
 | `verdicts[].reason` | string | 판정 근거 1~2문장. 「reason」 형식 | |
@@ -105,11 +105,11 @@
 ## 4. 소명 확인
 ### 4.1 소명 근거별 확인
 | 소명 근거 | 확인한 것 | 소명된 건수 | 결과 | 근거 내용 |
-(sub-agents/explanation-checker/SKILL.md 「소명 근거 확인」의 소명 근거 13가지를 한 행씩)
+(sub-agents/explanation-checker/SKILL.md 「소명 근거 확인」의 소명 근거 13가지를 한 행씩. 건수는 모두 SQL 결과 행 기준이다. 원천 행 기준 숫자는 근거 내용에만 쓴다)
 ### 4.2 소명 조건
 | 소명 조건 | SQL 조건 | 소명된 건수 |
 ### 4.3 소명되지 않은 건
-- 소명되지 않은 건수: <M>건 | 확인 불가(<사유>)
+- 소명되지 않은 건수: <M>건(SQL 결과 <N>행 중) | 확인 불가(<사유>)
 - 소명되지 않은 건의 금액 합계: <금액> | 해당 없음(금액 없음)
 - 세는 데 쓴 SQL: <한 줄 SQL>
 (소명되지 않은 건 표본 최대 5행. 개인정보 값은 가림)
@@ -261,7 +261,7 @@
 
 ### 4.3 소명되지 않은 건
 
-- 소명되지 않은 건수: 61건
+- 소명되지 않은 건수: 61건(SQL 결과 214행 중)
 - 소명되지 않은 건의 금액 합계: 해당 없음(금액 없음)
 - 세는 데 쓴 SQL: `SELECT COUNT(*) AS UNEXPLAINED_CNT, COUNT(s.VENDOR_ID) AS ID_ROWS FROM (<시나리오 SQL>) s WHERE NOT EXISTS (SELECT 1 FROM DEMO.DEMO_BID b WHERE b.BID_ID = s.BID_ID AND (b.BID_TYPE = 'F' OR b.REBID_YN = 'Y')) AND NOT EXISTS (SELECT 1 FROM DEMO.DEMO_VENDOR v WHERE v.VENDOR_ID = s.VENDOR_ID AND v.SOLE_SUPPLIER_YN = 'Y')`
 
