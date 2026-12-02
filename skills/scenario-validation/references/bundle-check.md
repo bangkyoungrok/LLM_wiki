@@ -1,5 +1,7 @@
 # 데이터 사전 대조
 
+`skills/scenario-validation/SKILL.md` 2단계(데이터 사전 대조)에서 읽는 문서다.
+
 `scenario_sql` 이 쓰는 객체·컬럼·조인·코드값이 데이터 사전 문서(`okf/schemas/**`, `okf/joins/**`)에 근거가 있는지 확인하고 `bundle_check` 를 채운다. SQL 은 고치지 않는다.
 
 ## 1. SELECT 만 쓰는지 점검
