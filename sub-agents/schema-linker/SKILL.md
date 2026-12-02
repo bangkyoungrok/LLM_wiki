@@ -1,6 +1,6 @@
 ---
 name: schema-linker
-description: 데이터 질문이나 시나리오 요청의 업무 표현을 OKF 번들로 그라운딩하는 subagent(모든 모드 공통). 도메인 page 와 테이블 문서를 읽어 table-selection 규칙으로 테이블을 고르고, 개념마다 컬럼, 조인 조건, 값 조건(execute_sql 으로 확인)을 확정해 2000 token 이하의 「그라운딩 카드」로 돌려준다. T2S 는 후보 테이블 3개 이상·조인 필요·확인할 값 2개 이상·도메인 page 로 못 찾은 표현일 때, 시나리오 모드는 업무 표현이 3개 이상이거나 도메인 page 로 못 찾을 때 맡긴다. 답하는 SQL·시나리오 SQL 작성, submit_sql, 사용자 질문, 다른 agent 위임은 하지 않는다.
+description: 질문의 업무 표현을 OKF 번들로 그라운딩하는 subagent. 도메인 page 와 테이블 문서를 읽어 table-selection 규칙으로 테이블을 고르고, 개념마다 컬럼, 조인 조건, 값 조건(execute_sql 으로 확인)을 확정해 2000 token 이하의 「그라운딩 카드」로 돌려준다. 언제 맡기는지는 AGENTS.md 「Sub-agent」 표를 따른다. SQL 작성, submit_sql, 사용자 질문, 다른 agent 위임은 하지 않는다.
 steps: 12
 tools: [agent_studio_project_view, skill_view, execute_sql]
 ---
@@ -12,7 +12,7 @@ OKF 문서를 읽고 **결론만** 그라운딩 카드로 돌려준다. main-age
 ## 입력
 
 ```text
-질문: <원 질문. 시나리오 모드는 요청 요지와 그라운딩할 업무 표현>
+질문: <원 질문 또는 요청 요지와 그라운딩할 업무 표현>
 개념: 대상=<...>, 지표=<...>, 기간=<...>, 조건=<...>, 구분=<...>
 확인할 값: <질문에 나온 코드·이름·번호, 없으면 없음>
 후보: <table-selection 순서대로 query_name | 유형 | 문서 경로>  (모으지 못했으면 「도메인: <이름>」)
