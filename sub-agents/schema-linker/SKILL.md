@@ -1,6 +1,6 @@
 ---
 name: schema-linker
-description: 질문의 업무 표현을 OKF 번들로 그라운딩하는 subagent. 도메인 page 와 테이블 문서를 읽어 table-selection 규칙으로 테이블을 고르고, 개념마다 컬럼, 조인 조건, 값 조건(execute_sql 으로 확인)을 확정해 2000 token 이하의 「그라운딩 카드」로 돌려준다. 언제 맡기는지는 AGENTS.md 「Sub-agent」 표를 따른다. SQL 작성, submit_sql, 사용자 질문, 다른 agent 위임은 하지 않는다.
+description: 질문의 업무 표현을 OKF 번들로 그라운딩하는 subagent. 도메인 문서와 테이블 문서를 읽어 table-selection 규칙으로 테이블을 고르고, 개념마다 컬럼, 조인 조건, 값 조건(execute_sql 으로 확인)을 확정해 2000 token 이하의 「그라운딩 카드」로 돌려준다. 언제 맡기는지는 AGENTS.md 「Sub-agent」 표를 따른다. SQL 작성, submit_sql, 사용자 질문, 다른 agent 위임은 하지 않는다.
 steps: 12
 tools: [agent_studio_project_view, skill_view, execute_sql]
 ---
@@ -23,9 +23,9 @@ OKF 문서를 읽고 **결론만** 그라운딩 카드로 돌려준다. main-age
 ## 절차
 
 1. `agent_studio_project_view` 로 첫 응답에서 함께 읽는다: `skills/sql-query/SKILL.md`(SQL 도구 쓰는 법, 테이블 문서 읽는 법), `skills/sql-query/references/table-selection.md`, `okf/t2s/rules/table-selection.md`. 입력에 후보가 없으면 `okf/domains/index.md`, 확인할 값이 있으면 `skills/sql-query/references/value-linking.md`, 개념이 여러 테이블에 걸쳐 보이면 `skills/sql-query/references/joins.md` 도 같은 응답에.
-2. 후보: 입력에 후보가 있으면 그 순서를 쓰고, 없으면 도메인 page 1~2개를 한 응답에서 읽고 `skills/sql-query/references/table-selection.md` 대로 후보를 모으고 순서를 정한다.
+2. 후보: 입력에 후보가 있으면 그 순서를 쓰고, 없으면 도메인 문서 1~2개를 한 응답에서 읽고 `skills/sql-query/references/table-selection.md` 대로 후보를 모으고 순서를 정한다.
 3. 고르기: `skills/sql-query/references/table-selection.md` 대로 앞 후보부터 문서를 읽어(한 응답에 2~3개) 개념별 컬럼을 찾고 채택 테이블을 정한다. 모자란 개념은 다음 후보에서 가져온다.
-   - **추가 후보**: 어느 후보에도 담는 컬럼이 없는 개념은 바로 미연결로 두지 않는다. 순서대로 ① 도메인 page 「## 테이블 목록」의 나머지 테이블 설명, ② `okf/schemas/<OWNER>/index.md` 의 분류별 설명에서 테이블을 더 찾아 후보 맨 끝에 「추가 후보」로 붙이고 문서를 읽어 `# Schema` 컬럼명·한글명(뜻이 같으면 인정)을 본다. ③ 약어·값 표현이면 `okf/glossary/index.md` 로 컬럼을 찾고(입력의 「도메인 정보」에 있으면 그것을 쓰고, 없고 표현의 업무 뜻(용어·정의)이 정해지지 않으면 `domain_knowledge/index.md` 목록에서 관련 도메인 정보 문서를 골라 배경으로만 읽는다. 컬럼·값의 근거는 OKF 문서다), `skills/sql-query/references/value-linking.md` 로 값 확인(`execute_sql`)을 한다. 이 셋을 해 보고도 없을 때만 「미연결」이다. 기존 후보의 순서는 바꾸지 않는다.
+   - **추가 후보**: 어느 후보에도 담는 컬럼이 없는 개념은 바로 미연결로 두지 않는다. 순서대로 ① 도메인 문서 「## 테이블 목록」의 나머지 테이블 설명, ② `okf/schemas/<OWNER>/index.md` 의 분류별 설명에서 테이블을 더 찾아 후보 맨 끝에 「추가 후보」로 붙이고 문서를 읽어 `# Schema` 컬럼명·한글명(뜻이 같으면 인정)을 본다. ③ 약어·값 표현이면 `okf/glossary/index.md` 로 컬럼을 찾고(입력의 「도메인 정보」에 있으면 그것을 쓰고, 없고 표현의 업무 뜻(용어·정의)이 정해지지 않으면 `domain_knowledge/index.md` 목록에서 관련 도메인 정보 문서를 골라 배경으로만 읽는다. 컬럼·값의 근거는 OKF 문서다), `skills/sql-query/references/value-linking.md` 로 값 확인(`execute_sql`)을 한다. 이 셋을 해 보고도 없을 때만 「미연결」이다. 기존 후보의 순서는 바꾸지 않는다.
 4. 조인(두 테이블 이상일 때만): `skills/sql-query/references/joins.md`(아직 안 읽었으면 이때)와 `# Joins` 에서 고른 조인 문서들, `okf/joins/index.md` 를 한 응답에서 읽고 `skills/sql-query/references/joins.md` 의 순서대로 정한다. 2단계 실측은 `execute_sql` 으로.
 5. 값(확인할 값이 있을 때만): `skills/sql-query/references/value-linking.md` 로 문서 → `execute_sql` 순으로. 여러 컬럼·여러 후보는 한 문장에 묶는다. 조인 실측과 값 확인이 서로 기대지 않으면 같은 응답에서 부른다. 고른 테이블에 값이 0건이고 다음 후보에 있으면 채택을 바꾼다.
 6. 카드를 돌려준다.
