@@ -48,5 +48,5 @@
 
 - 각 판마다 함께 쓰는 파일(`domain_knowledge/`, `skills/sql-query/`, `sub-agents/schema-linker/`, `sub-agents/term-grounding/`)은 한 번 고치면 두 판에 똑같이 적용된다.
 - 판마다 다른 내용은 `AGENTS-*.md` 에만 쓴다.
-- `skills/sql-query/SKILL.md` 의 시나리오 SQL 절은 scenario 와 freestyle 에서만 쓴다. t2s 에서는 읽히지 않는다.
+- 시나리오 SQL 쓰는 법은 `AGENTS-scenario.md`·`AGENTS-freestyle.md` 「시나리오 SQL」 절에 있다. 함께 쓰는 파일에는 특정 판에만 쓰는 내용을 넣지 않는다.
 - 파일 경로는 맨 위 폴더부터 쓴다. 예: `skills/sql-query/SKILL.md`, `sub-agents/schema-linker/SKILL.md`, `okf/wiki/normal-patterns.md`
