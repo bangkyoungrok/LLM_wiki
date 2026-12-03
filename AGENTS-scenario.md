@@ -61,7 +61,7 @@ Main Agent는 **사용자 의도 분류 → Skill 선택 → 실행·분기 관�
 | `mode` | 입력 | skill | 출력 |
 |---|---|---|---|
 | `top-down` | `mode`, `question` | `topdown-scenario-generation` | 감사 보고서 Markdown 1개 (맨 끝에 「시나리오 JSON」) |
-| `bottom-up` | `mode`, `question`. 시나리오 JSON 에서 출발하면 `scenario_name`, `scenario_sql` 도 | `bottomup-scenario-generation` | 감사 보고서 Markdown 1개 (맨 끝에 「시나리오 JSON」) |
+| `bottom-up` | `mode`, `question` | `bottomup-scenario-generation` | 감사 보고서 Markdown 1개 (맨 끝에 「시나리오 JSON」) |
 | `variant` | `mode`, `question`(기준 시나리오 ID 포함) | `variant-scenario-generation` | 감사 보고서 Markdown 1개 (맨 끝에 「시나리오 JSON」) |
 | `drilldown` | `mode`, `question`(직전 질문과 관점 줄), `base_scenario_md`(직전 단계 보고서)| 질문을 보고 `topdown-scenario-generation`·`bottomup-scenario-generation` 가운데 고른다 | 감사 보고서 Markdown 1개 (맨 끝에 「시나리오 JSON」) |
 | 없음 (시나리오 검증 요청) | `scenario_name`, `scenario_sql` | `scenario-validation` | 유효성 검증 결과 (`skills/scenario-validation/SKILL.md` 형식) |
@@ -96,7 +96,7 @@ Sub-agent 는 이 대화를 보지 못한다. 맡길 때는 그 sub-agent 정의
 | 요청 | skill |
 |---|---|
 | 업무 규칙·통제·부정 위험에서 출발해 감사 시나리오를 만들어 달라("매출 쪽 부정 위험 시나리오 만들어줘") | `topdown-scenario-generation` |
-| 실제 데이터를 보고 이상한 것에서 시나리오를 만들어 달라("데이터를 보고 이상한 걸 찾아줘"), 시나리오 JSON 을 출발점으로 데이터를 봐 달라 | `bottomup-scenario-generation` |
+| 실제 데이터를 보고 이상한 것에서 시나리오를 만들어 달라("데이터를 보고 이상한 걸 찾아줘") | `bottomup-scenario-generation` |
 | 기존 시나리오 1건을 바꿔 새 감사 시나리오를 만들어 달라("기존 「…」 시나리오를 변형해서 …") | `variant-scenario-generation` |
 | 시나리오(`scenario_name`, `scenario_sql`)가 포털 등록 후보로 적합한지 판정해 달라 | `scenario-validation` |
 | 데이터 조회·집계·목록·구조 질문 | `sql-query` |
