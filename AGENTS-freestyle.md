@@ -81,6 +81,7 @@ Sub-agent 는 이 대화를 보지 못한다. 맡길 때는 그 sub-agent 정의
 | 요청 | skill |
 |---|---|
 | 사용자가 점검 내용·조건을 직접 말해 감사 시나리오를 만들어 달라("…인 경우를 추출해줘", "…이 있는지 확인해줘", "… 업무 패턴을 탐색해줘") | `freestyle-scenario-generation` |
+| 기존 시나리오의 목록·조회·실행을 요청하거나, 기존 시나리오에 조건을 추가·변경·삭제해 실행해 달라("기존 시나리오 목록 보여줘", "단수견적 변칙운영 시나리오 실행해줘", "SPU1811670 2단계를 중국 기준으로 보여줘") | `freestyle-scenario-generation` (0절 「기존 시나리오 조회」) |
 | 시나리오(`scenario_name`, `scenario_sql`)가 포털 등록 후보로 적합한지 판정해 달라 | `scenario-validation` |
 | 데이터 조회·집계·목록·구조 질문 | `sql-query` |
 | 업무 개념 설명 같은 일반 질문 | skill 없이 필요한 Wiki 문서를 읽고 답한다. DB 값이 꼭 필요할 때만 `sql-query` |
@@ -93,6 +94,8 @@ Sub-agent 는 이 대화를 보지 못한다. 맡길 때는 그 sub-agent 정의
 자세한 내용은 각 skill 에 있다.
 
 ### 6.1. Freestyle — `freestyle-scenario-generation`
+
+기존 시나리오 조회·실행 요청이면 아래 1~3 대신 skill 0절대로 `skills/freestyle-scenario-generation/references/existing-scenario.md` 를 따른다.
 
 1. 질문 이해 (main-agent): 도메인 문서와 「테이블 목록」 설명을 읽고 테이블을 정하고 점검 의도를 쓴다.
 2. T2S 그라운딩 (main-agent): T2S 지식(규칙·예제, 감사 시나리오 감사 포인트)으로 질문을 감사 포인트와 테이블에 연결한다.
@@ -152,7 +155,7 @@ OKF 로 테이블·컬럼을 확정하고, SQL 을 실행해 본 뒤, `submit_sq
 2. **실재하는 이름만**: OKF 나 DB 로 확인하지 않은 테이블·컬럼·코드·조인을 쓰지 않는다.
 3. **시나리오 SQL 형식**: 시나리오 생성에서 만드는 SQL 은 한 줄 `SELECT`, 리터럴 기간, 맨 앞 열은 법인코드·법인명·문제금액이다. `WITH`·주석·세미콜론·`FETCH FIRST`·바인드 변수를 쓰지 않고, 특정 거래처·사원을 조건에 고정하지 않는다.
 4. **집계가 부풀지 않게**: 일대다 조인의 행 증가, 중복, NULL, 문자열 날짜, 통화가 섞인 금액, 삭제 표시를 확인한다.
-5. **SQL 도구는 `sql-query` 를 따른다**: `execute_sql` 은 결과를 최대 10행만 돌려주는 확인용이고, `submit_sql` 은 사용자 화면에 결과를 보여 주는 최종 제출용이다. `submit_sql` 은 `sql-query` 의 데이터 질문 마지막 제출(1회)에서만 쓰고, 시나리오 생성·검증·sub-agent 는 부르지 않는다. 두 도구가 하는 일(행 수 제한, 시간 제한, 전체 건수 세기)을 다른 skill 이나 sub-agent 에서 따로 시키지 않는다.
+5. **SQL 도구는 `sql-query` 를 따른다**: `execute_sql` 은 결과를 최대 10행만 돌려주는 확인용이고, `submit_sql` 은 사용자 화면에 결과를 보여 주는 최종 제출용이다. `submit_sql` 은 `sql-query` 의 데이터 질문 마지막 제출(1회)과 `freestyle-scenario-generation` 의 기존 시나리오 조회 제출(단계마다 1회)에서만 쓰고, 시나리오 생성·검증·sub-agent 는 부르지 않는다. 두 도구가 하는 일(행 수 제한, 시간 제한, 전체 건수 세기)을 다른 skill 이나 sub-agent 에서 따로 시키지 않는다.
 6. **상한**: 아래를 넘지 않는다. 상한을 피하려고 같은 일을 나눠 다시 맡기지 않는다.
 
    | 누가 | 상한 |
