@@ -17,12 +17,12 @@ SQL 작성·실행·상한은 Freestyle 과 같다(AGENTS 7절, `skills/sql-quer
 
 ## 2. 조건 반영 참고
 
-요청한 부분만 바꾸고 나머지는 저장 SQL 그대로 둔다. 바꾼 조건은 답변에 자연어로 밝힌다.
+요청한 부분만 바꾸고 나머지는 저장 SQL 그대로 둔다. 바꾼 조건은 답변에 밝힌다.
 
 - 저장 SQL 은 모두 `… from <결과 테이블> a where 1=1 and a.scn_no = '<ID>' and a.ext_step_cd = '<코드>' order by …` 꼴이다. 조건을 더할 때는 `order by` 앞에 `and a.<컬럼> …` 으로 넣는다.
   - 예: `… and a.ext_step_cd = '30' and a.STD_YM IN ('202601','202602','202603') and a.COM_CD = 'C5H2' order by …`
 - **기간**: `a.STD_YM`(연월 6자리 `'YYYYMM'`). 결과 테이블 문서(`okf/schemas/APPADAMSUSER/tables/TR_SSA00.md`, `TR_SBQ00.md`)에 다른 형식이 있으면 그것을 따른다.
-- **법인**: `a.COM_CD`. 국가·지역명은 `skills/freestyle-scenario-generation/references/com-cd.md` 에서 코드를 찾는다. 한 국가에 법인이 여럿이면 그 국가의 법인 코드만 `IN` 으로 넣는다(예: 베트남 → `a.COM_CD IN ('C500','C5H0','C5H2','C5H3')`). 특정 법인을 말하면 그 법인만 넣는다. 넣은 법인은 답변에 밝힌다.
+- **법인**: `a.COM_CD`. 국가·지역명은 `skills/freestyle-scenario-generation/references/com-cd.md` 에서 코드를 찾는다. 국가명을 말하면 묻지 않고 com-cd.md 에서 그 국가의 법인 코드를 모두 `IN` 으로 넣는다(예: 베트남 → `a.COM_CD IN ('C500','C530','C5H0','C5H2','C5H3')`). 특정 법인을 말하면 그 법인만 넣는다. 넣은 법인은 답변에 밝힌다.
 - **그 밖의 컬럼**: 결과 테이블의 `EXT01`~ 컬럼 뜻은 시나리오·단계마다 다르다. `okf/schemas/SETADAMSUSER/tables/TN_AD_SCENARIO_COLUMN.md` 를 보고, 그 테이블에서 시나리오 ID(`SCENARIO_ID`)와 단계 번호(`SCENARIO_STEP`)로 컬럼(`COLUMN_ID`)과 한글명(`COLUMN_NAME`)을 찾는다(예: 「금액」이 들어간 컬럼). `execute_sql` 은 10행까지만 돌려주므로 `COLUMN_NAME LIKE '%금액%'` 처럼 좁혀 조회한다.
 
 ## 3. 답변 형식

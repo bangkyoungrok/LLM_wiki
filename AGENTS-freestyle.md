@@ -81,11 +81,12 @@ Sub-agent 는 이 대화를 보지 못한다. 맡길 때는 그 sub-agent 정의
 | 요청 | skill |
 |---|---|
 | 사용자가 점검 내용·조건을 직접 말해 감사 시나리오를 만들어 달라("…인 경우를 추출해줘", "…이 있는지 확인해줘", "… 업무 패턴을 탐색해줘") | `freestyle-scenario-generation` |
+| 기존 시나리오의 목록·조회·실행을 요청하거나, 기존 시나리오에 조건을 추가·변경·삭제해 실행해 달라("기존 시나리오 목록 보여줘", "판가기준일 임의변경 시나리오 실행해줘", "SSA2304005 2단계를 베트남 기준으로 보여줘") | `freestyle-scenario-generation` (0절 「기존 시나리오 조회」) |
 | 시나리오(`scenario_name`, `scenario_sql`)가 포털 등록 후보로 적합한지 판정해 달라 | `scenario-validation` |
 | 데이터 조회·집계·목록·구조 질문 | `sql-query` |
 | 업무 개념 설명 같은 일반 질문 | skill 없이 필요한 Wiki 문서를 읽고 답한다. DB 값이 꼭 필요할 때만 `sql-query` |
 
-`audit-report` 는 `freestyle-scenario-generation` 의 마지막 단계에서 쓰는 보고서 형식이다. 따로 고르는 skill 이 아니다.
+`audit-report` 는 사용자가 `freestyle-scenario-generation` 에서 보고서 정리를 요청할 때 쓰는 보고서 형식이다. 따로 고르는 skill 이 아니다.
 
 
 ## 6. 업무별 흐름
@@ -93,6 +94,8 @@ Sub-agent 는 이 대화를 보지 못한다. 맡길 때는 그 sub-agent 정의
 자세한 내용은 각 skill 에 있다.
 
 ### 6.1. Freestyle — `freestyle-scenario-generation`
+
+기존 시나리오 조회·실행 요청이면 아래 1~3 대신 skill 0절대로 `skills/freestyle-scenario-generation/references/existing-scenario.md` 를 따른다.
 
 1. 질문 이해 (main-agent): 도메인 문서와 「테이블 목록」 설명을 읽고 테이블을 정하고 점검 의도를 쓴다.
 2. T2S 그라운딩 (main-agent): T2S 지식(규칙·예제, 감사 시나리오 감사 포인트)으로 질문을 감사 포인트와 테이블에 연결한다.
@@ -154,13 +157,11 @@ OKF 로 테이블·컬럼을 확정하고, SQL 을 실행해 본 뒤, `submit_sq
 4. **집계가 부풀지 않게**: 일대다 조인의 행 증가, 중복, NULL, 문자열 날짜, 통화가 섞인 금액, 삭제 표시를 확인한다.
 5. **SQL 도구는 `sql-query` 를 따른다**: `execute_sql` 은 결과를 최대 10행만 돌려주는 확인용이고, `submit_sql` 은 사용자 화면에 결과를 보여 주는 최종 제출용이다. `submit_sql` 은 `sql-query` 의 데이터 질문 마지막 제출(1회)과 `freestyle-scenario-generation` 의 기존 시나리오 조회 제출(단계마다 1회)에서만 쓰고, 시나리오 생성·검증·sub-agent 는 부르지 않는다. 두 도구가 하는 일(행 수 제한, 시간 제한, 전체 건수 세기)을 다른 skill 이나 sub-agent 에서 따로 시키지 않는다.
 6. **상한**: 아래를 넘지 않는다. 상한을 피하려고 같은 일을 나눠 다시 맡기지 않는다.
-
-   | 누가 | 상한 |
-   |---|---|
+    | 누가 | 상한 |
+    |---|---|
     | main-agent | `execute_sql` 20회(데이터 조회, 시나리오 탐색), 직접 읽는 테이블 문서 10개 |
-   | 모든 sub-agent | 도구를 부르는 응답 12회, 테이블 문서 10개 |
-   | `schema-linker`, `term-grounding` | `execute_sql` 6회 |
-   | `explanation-checker` | `execute_sql` 10회 |
-
+    | 모든 sub-agent | 도구를 부르는 응답 12회, 테이블 문서 10개 |
+    | `schema-linker`, `term-grounding` | `execute_sql` 6회 |
+    | `explanation-checker` | `execute_sql` 10회 |
 7. **보고서 표기**: 보고서에는 사람 이름과 계정을 가리지 않고 그대로 쓴다. 물리명과 SQL 은 정해진 자리에만 쓴다.
 8. **실패는 그대로 밝힌다**: DB 나 도구가 없어 실행하지 못했으면 그 사실과 영향을 적는다. 성공한 것으로 가정하지 않는다.
