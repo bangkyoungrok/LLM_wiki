@@ -8,7 +8,7 @@
 
 - 단일 `SELECT` 또는 `WITH ... SELECT` 문이어야 한다.
 - 다음 중 하나라도 있으면 `select_violation: true`, **실행하지 않는다**: DML(`INSERT`/`UPDATE`/`DELETE`/`MERGE`), DDL(`CREATE`/`ALTER`/`DROP`/`TRUNCATE`), PL/SQL 블록(`BEGIN`/`DECLARE`), `DBMS_*` 호출, `FOR UPDATE`, 다문장(문장 중간 세미콜론).
-- 끝의 세미콜론 1개는 위반이 아니다 (실행할 때만 뗀다).
+- 끝의 세미콜론 1개는 위반이 아니다 (실행할 때만 뗀다). 실행할 때 고쳐도 되는 것은 이것 하나뿐이다. 그 밖의 글자는 지우거나 바꾸지 않는다.
 
 ## 2. 객체명 점검 → `invalid_query_names`
 

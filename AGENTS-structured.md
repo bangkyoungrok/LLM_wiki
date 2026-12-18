@@ -24,7 +24,7 @@ main-agent 는 요청을 읽고 필요한 상황에 맞는 skill 을 불러 쓴�
 | `okf/joins/` | 조인 근거와 조인 그래프(`okf/joins/graph.md`) |
 | `okf/codes/` | 코드값의 의미 |
 | `okf/glossary/` | 업무 용어 ↔ 컬럼 매핑과 업무 개념·용어 지식(`okf/glossary/index.md`), 업무 규칙(`okf/glossary/biz-rules/`) |
-| `okf/references/` | 태그 뜻(`okf/references/tag-vocabulary.md`), 조인 검증 절차(`okf/references/join-verification.md`), 접근 범위(`okf/references/access-scope.md`) 등 보조 자료 |
+| `okf/references/` | 코드값 샘플, 그레인 샘플, 기존 시나리오 목록 등 보조 자료 |
 | `okf/t2s/` | SQL 작성 규칙(`okf/t2s/rules/`)과 승인된 예제(`okf/t2s/examples/`) |
 | `skills/` | main-agent 가 필요할 때 부르는 기술 |
 | `sub-agents/` | 정해진 단계를 맡는 sub-agent 정의 |
@@ -105,7 +105,7 @@ Sub-agent 는 이 대화를 보지 못한다. 맡길 때는 그 sub-agent 정의
 4. **테이블 구조 참조**: 정형 쪽이 DB(입력 유형 C·D)면 비교에 쓰는 컬럼의 의미를 OKF 테이블 문서의 `# Schema` 로 확인한다(강제 대응 금지).
 5. **비교·검증**: skill 의 「비교 규칙」과 「심화 검증」을 적용해 의미 동일성 기준으로 판정한다. 판정은 값으로만 하고, 한쪽에 값이 없으면 「비교 불가」로 쓴다.
   - 입력 유형 B 의 데이터 행이 300행 초과면 매칭 확인을 행 묶음 단위로 **`index-matcher`** 에 위임한다(`references/delegation.md`).
-  - 매핑된 문서가 3건 초과이거나, 행 × 항목이 10건을 초과해서 main agent에서 판정이 어려우면 값 추출과 판정을 묶음으로 **`compare-worker`** 에 위임한다(`references/delegation.md`). 연결 문서 원문을 위임 prompt 로 전부 넘기지 못하면 `compare-worker` 가 자기 묶음의 `decompose_query` 원소로 `fetch_unstructured_data` 2회까지(초기 1회 + 0건 재호출 1회) 확보한 뒤 판정한다(main agent 의 최종 1회와 별도).
+  - 매핑된 문서가 3건 초과이거나, 행 × 항목이 100건을 초과해서 main agent에서 판정이 어려우면 값 추출과 판정을 묶음으로 **`compare-worker`** 에 위임한다(`references/delegation.md`). 연결 문서 원문을 위임 prompt 로 전부 넘기지 못하면 `compare-worker` 가 자기 묶음의 `decompose_query` 원소로 `fetch_unstructured_data` 2회까지(초기 1회 + 0건 재호출 1회) 확보한 뒤 판정한다(main agent 의 최종 1회와 별도).
 6. **답변**: `references/answer-format.md` 로 작성한다. 비교를 수행했다면 「감사 관점 [대상] 비교 분석 리포트」 형식, 비교를 수행하지 못했다면 「조기 종료 답변」 형식. 부정행위를 단정하지 않고 값의 차이를 감사 단서로 제시한다.
 
 **제출 제한:** `submit_sql` 은 정형 쪽이 DB 일 때 1회(입력 유형 C·D). 정형 쪽이 첨부 파일(입력 유형 A·B)이면 `submit_sql` 대상이 아니다.

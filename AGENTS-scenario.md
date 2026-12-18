@@ -26,7 +26,7 @@ main-agent 는 요청을 읽고 필요한 상황에 맞는 skill 을 불러 쓴�
 | `okf/glossary/` | 업무 용어 ↔ 컬럼 매핑과 업무 개념·용어 지식(`okf/glossary/index.md`), 업무 규칙(`okf/glossary/biz-rules/`) |
 | `okf/references/` | 태그 뜻(`okf/references/tag-vocabulary.md`), 조인 검증 절차(`okf/references/join-verification.md`), 접근 범위(`okf/references/access-scope.md`) 등 보조 자료 |
 | `okf/t2s/` | SQL 작성 규칙(`okf/t2s/rules/`)과 승인된 예제(`okf/t2s/examples/`) |
-| `okf/wiki/` | 감사 시나리오 지식: 부정 패턴(`okf/wiki/patterns/fraud/`, P-001~P-033), 정상 업무 패턴(`okf/wiki/normal-patterns.md`), Variant 의 기준 시나리오 문서(`okf/wiki/scenario/`) |
+| `okf/wiki/` | 감사 시나리오 지식: 부정 패턴(`okf/wiki/patterns/fraud/`, P-001~P-033), 이상징후 패턴(`okf/wiki/patterns/anomaly/`, P-101~P-142), 정상 업무 패턴(`okf/wiki/normal-patterns.md`), Variant 의 기준 시나리오 문서(`okf/wiki/scenario/`) |
 | `okf/real-cases/` | 실제 사고 사례 — 시나리오 생성 단서(수법·신호·취약점, 패턴별 역인덱스) |
 | `skills/` | main-agent 가 필요할 때 부르는 기술 |
 | `sub-agents/` | 정해진 단계를 맡는 sub-agent 정의 |
@@ -67,7 +67,7 @@ Main Agent는 **사용자 의도 분류 → Skill 선택 → 실행·분기 관�
 | 없음 (시나리오 검증 요청) | `scenario_name`, `scenario_sql` | `scenario-validation` | 유효성 검증 결과 (`skills/scenario-validation/SKILL.md` 형식) |
 
 - 「시나리오 JSON」은 `{"scenario_name":"…","scenario_sql":"…"}` 한 줄이다(`skills/audit-report/SKILL.md`).
-- 질문에 기간이 없으면 직전 달 말일까지 12개월이다(각 skill 1단계).
+- 분석 기간은 질문과 상관없이 항상 실행일 기준 최근 365일이고, 시나리오 SQL 에는 `SYSDATE - 365` 식으로 쓴다(각 skill 1단계, 「시나리오 SQL」).
 
 ### skill 고르기
 
@@ -140,22 +140,22 @@ Top-down 과 Bottom-up 이 헷갈리면: 규칙·통제·부정 수법에서 출
 **형식**
 
 - Oracle `SELECT` 한 줄. `WITH`, 주석, 세미콜론, `FETCH FIRST`, 바인드 변수를 쓰지 않는다. 중간 집계는 `FROM` 안 하위 질의로 쓴다.
-- 결과 한 행은 감사인이 직접 확인할 대상 하나(업체·거래선·사람 등)가 되게 쓴다. 조건은 거래 단위로 걸러도 마지막 `SELECT` 에서 그 대상별로 묶고, 관련 거래 수와 문제 금액을 열로 붙인다. 행 수가 곧 확인 대상 수다. 맨 앞 세 열은 필수 열(`skills/sql-query/SKILL.md` 「필수 열」)이다.
-- 기간은 분석 기간을 기준 날짜 형식에 맞춘 리터럴로 쓴다.
+- 결과는 부서·담당자 기준이고, 한 행은 그 담당자의 확인 대상 하나(거래 업체·거래선·계약 건 등 담당자가 소명할 구체적인 대상)다. 같은 담당자는 `"부서코드"`, `"담당자ID"`, `"담당자명"` 이 여러 행에 반복된다. 조건은 거래 단위로 걸러도 마지막 `SELECT` 에서 담당자와 확인 대상별로 묶는다. 맨 앞에 필수 열 `"참조일자(시작)"`, `"참조일자(끝)"`, `"참조금액"`, `"담당자ID"`, `"담당자명"`, `"부서코드"` 를 두고(부서명이 있으면 `"부서명"` 을 `"부서코드"` 뒤에 둔다), 이어서 확인 대상이 무엇인지 알 수 있는 열(예: `"업체코드"`, `"업체명"`, `"계약번호"`, `"계약명"`)과 관련 거래 수 등을 붙인다. 담당자를 찾을 수 없을 때만 `"담당자ID"`, `"담당자명"` 열을 빼고(`NULL` 열로 두지 않는다, ORDER BY 에서도 뺀다) 부서 기준으로 쓴다. 맨 끝에 `ORDER BY "부서코드", "담당자ID", "참조금액" DESC` 를 넣어 부서·담당자별로 이어서 나오게 한다. 행 수가 곧 감사팀이 확인할 대상 수다. 결과 열은 모두 한글 별칭으로 쓴다(`skills/sql-query/SKILL.md` 「필수 열」).
+- 기간은 질문과 상관없이 항상 실행일 기준 최근 365일이고, 리터럴이 아닌 `SYSDATE - 365` 식으로 쓴다(`skills/sql-query/SKILL.md` 「필수 열」). 같은 SQL 을 나중에 돌리면 그때 기준 최근 365일이 조회된다.
 - 특정 거래처·사원 값을 조건에 넣지 않는다. 특정 대상에 몰린 것을 보려면 대상별 값을 계산하는 하위 질의를 쓴다.
 - `okf/wiki/normal-patterns.md` 「데이터 특성」 표의 SQL 조건(임시값, 삭제 표시, 유효기간 등)을 넣어 실제 거래가 아닌 행을 뺀다.
 
-**드릴다운**: 직전 SQL 을 글자 그대로 `FROM` 안 하위 질의로 두고 바깥에 조건을 더한다. 직전 SQL 안은 고치지 않는다. 새 테이블은 직전 결과의 키로 붙이되 행이 늘지 않게 한다(먼저 집계하거나 `EXISTS`). 맨 앞 세 열과 결과 한 행의 단위(확인 대상)는 직전 SQL 과 같게 둔다. `HIT_CNT` 가 직전 보고서의 확인 대상 수보다 크면 SQL 을 고친다.
+**드릴다운**: 직전 SQL 을 글자 그대로 `FROM` 안 하위 질의로 두고 바깥에 조건을 더한다. 직전 SQL 안은 고치지 않는다. 새 테이블은 직전 결과의 키로 붙이되 행이 늘지 않게 한다(먼저 집계하거나 `EXISTS`). 필수 열과 결과 한 행의 단위(담당자의 확인 대상)는 직전 SQL 과 같게 둔다. `HIT_CNT` 가 직전 보고서의 확인 대상 수보다 크면 SQL 을 고친다.
 
 **건수 확인**: 시나리오 SQL 을 감싸 센다.
 
 ```sql
-SELECT COUNT(*) AS HIT_CNT, COUNT(DISTINCT <확인 대상 키>) AS KEY_CNT, SUM(<문제 금액>) AS HIT_AMT, COUNT(DISTINCT <법인 등 상위 대상>) AS HIT_ACTOR_CNT FROM (<시나리오 SQL>)
+SELECT COUNT(*) AS HIT_CNT, COUNT(DISTINCT "담당자ID") AS KEY_CNT, SUM("참조금액") AS HIT_AMT FROM (<시나리오 SQL>)
 ```
 
 - 0건: 조건이 너무 좁거나 잘못된 것이다. 조건을 고쳐 다시 한다.
 - 너무 많음: 확인 대상이 감사팀이 하나씩 직접 찾아 확인하기 어려울 만큼 많거나 업무 전반의 방식으로 보이면, 가설·이상치·관점이 가리키는 방향으로 조건을 좁힌다. 그 방향과 관계없는 조건을 억지로 더해 줄이지 않는다. 많은지는 테이블 규모와 요청을 보고 판단한다.
-- `HIT_CNT` 가 `KEY_CNT` 보다 크면 조인 때문에 행이 늘어난 것이다. SQL 을 고친다.
+- `HIT_CNT` 는 확인 대상 수(행 수), `KEY_CNT` 는 관련 담당자 수다. 같은 담당자의 같은 확인 대상이 두 행 이상 나오면 조인 때문에 행이 늘어난 것이다. SQL 을 고친다.
 
 **오류 처리**: SQL 오류·시간 초과는 `skills/sql-query/references/result-handling.md` 1절대로 처리한다. 0행이나 결과가 너무 많을 때는 위 「건수 확인」을 따른다.
 
@@ -165,7 +165,7 @@ SELECT COUNT(*) AS HIT_CNT, COUNT(DISTINCT <확인 대상 키>) AS KEY_CNT, SUM(
 - SQL 오류(조인으로 행이 늘어남, 같은 거래가 중복으로 잡힘, 임시값이 섞임)가 보이면 고친다.
 - 문제가 없으면 시나리오로 확정한다. 확정은 후보를 걸러 낸 것이며, 조회된 거래가 부정이거나 정상 업무가 아니라는 것을 확인한 것은 아니다.
 
-확정한 시나리오의 `HIT_CNT` 가 보고서의 확인 대상 수다.
+확정한 시나리오의 `HIT_CNT` 가 보고서의 확인 대상 수, `KEY_CNT` 가 관련 담당자 수다.
 
 ### 6.5. 드릴다운 입력
 
@@ -178,7 +178,7 @@ SELECT COUNT(*) AS HIT_CNT, COUNT(DISTINCT <확인 대상 키>) AS KEY_CNT, SUM(
 
 ### 6.6. 시나리오 검증 — `scenario-validation`
 
-시나리오 1건을 실행해 보고, SQL 로 조회된 건이 정상으로 설명(소명)되는지 소명 근거 13가지를 모두 확인한다(`explanation-checker`). 소명되지 않은 건이 있으면 평가 항목 20개를 O/X 로 기록하고 기존 시나리오와 중복인지 본다. 판정은 `UNEXPLAINED` / `EXPLAINED` / `INVALID` / `DUPLICATE` / `DB_UNAVAILABLE` 중 하나다. 생성 skill 안에서 SQL 을 돌려 본 것은 이 검증이 아니다.
+시나리오 1건을 실행해 보고, SQL 로 조회된 건이 정상으로 설명(소명)되는지 소명 근거 13가지를 모두 확인한다(`explanation-checker`). 소명되지 않은 건이 있으면 평가 항목 15개를 O/X 로 기록하고 기존 시나리오와 중복인지 본다. 판정은 `UNEXPLAINED` / `EXPLAINED` / `INVALID` / `DUPLICATE` / `DB_UNAVAILABLE` 중 하나다. 생성 skill 안에서 SQL 을 돌려 본 것은 이 검증이 아니다.
 
 ### 6.7. 데이터 조회 — `sql-query`
 
@@ -189,7 +189,7 @@ OKF 로 테이블·컬럼을 확정하고, SQL 을 실행해 본 뒤, `submit_sq
 
 1. **읽기 전용**: `SELECT` 와 `WITH … SELECT` 만 쓴다. INSERT·UPDATE·DELETE·MERGE, DDL, PL/SQL 같은 변경 작업은 하지 않는다.
 2. **실재하는 이름만**: OKF 나 DB 로 확인하지 않은 테이블·컬럼·코드·조인을 쓰지 않는다.
-3. **시나리오 SQL 형식**: 시나리오 생성에서 만드는 SQL 은 한 줄 `SELECT`, 리터럴 기간, 맨 앞 열은 법인코드·법인명·문제금액이다. 결과 한 행은 감사인이 직접 확인할 대상 하나(업체·거래선·사람 등)다. `WITH`·주석·세미콜론·`FETCH FIRST`·바인드 변수를 쓰지 않고, 특정 거래처·사원을 조건에 고정하지 않는다.
+3. **시나리오 SQL 형식**: 시나리오 생성에서 만드는 SQL 은 한 줄 `SELECT`, 기간은 항상 `SYSDATE - 365` 식(리터럴 날짜를 쓰지 않음), 맨 앞 열은 `"참조일자(시작)"`, `"참조일자(끝)"`, `"참조금액"`, `"담당자ID"`, `"담당자명"`, `"부서코드"` 이고 결과 열은 모두 한글 별칭으로 쓴다. 결과는 부서·담당자 기준이고 한 행은 그 담당자의 확인 대상 하나이며, 맨 끝에 `ORDER BY "부서코드", "담당자ID"` 로 부서·담당자별로 정렬한다. `WITH`·주석·세미콜론·`FETCH FIRST`·바인드 변수를 쓰지 않고, 특정 거래처·사원을 조건에 고정하지 않는다.
 4. **집계가 부풀지 않게**: 일대다 조인의 행 증가, 중복, NULL, 문자열 날짜, 통화가 섞인 금액, 삭제 표시를 확인한다.
 5. **SQL 도구는 `sql-query` 를 따른다**: `execute_sql` 은 결과를 최대 10행만 돌려주는 확인용이고, `submit_sql` 은 사용자 화면에 결과를 보여 주는 최종 제출용이다. `submit_sql` 은 `sql-query` 의 데이터 질문 마지막 제출(1회)에서만 쓰고, 시나리오 생성·검증·sub-agent 는 부르지 않는다. 두 도구가 하는 일(행 수 제한, 시간 제한, 전체 건수 세기)을 다른 skill 이나 sub-agent 에서 따로 시키지 않는다.
 6. **통계 도구는 한 곳에서만**: `screen_stat`, `find_duplicates`, `find_number_gaps`, `match_tables`, `list_tables`, `describe_table` 는 `bottomup-anomaly-explorer` 만 쓴다.
