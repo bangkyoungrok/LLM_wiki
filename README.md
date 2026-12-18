@@ -44,6 +44,22 @@
 
 실행 환경이 `AGENTS.md` 라는 이름만 읽으면 `AGENTS-*.md` 의 이름을 `AGENTS.md` 로 바꾼다.
 
+## zip 만들기
+
+`scripts/build_agent_zip.py` 를 실행하면 판별로 필요한 파일만 골라 `dist/` 폴더에 zip 을 만든다. zip 안에서는 `AGENTS-<판>.md` 가 `AGENTS.md` 로 이름을 바꿔 들어간다.
+
+```bash
+python scripts/build_agent_zip.py --all
+```
+
+| arg | 의미 |
+|---|---|
+| `--all` | 모두 만들기 |
+| `--scenario` | scenario 만 |
+| `--freestyle` | freestyle 만 |
+| `--t2s` | t2s 만 |
+| `--structured` | structured 만 |
+
 ## 고칠 때
 
 - 각 판마다 함께 쓰는 파일(`domain_knowledge/`, `skills/sql-query/`, `sub-agents/schema-linker/`, `sub-agents/term-grounding/`)은 한 번 고치면 모든 판에 똑같이 적용된다.

@@ -7,7 +7,7 @@ SQL 작성·실행·상한은 Freestyle 과 같다(AGENTS 7절, `skills/sql-quer
 ## 1. 절차
 
 1. **목록 요청**: `okf/wiki/scenario/summary.md` 7절 색인으로 시나리오 목록(분류, 이름, 조회 단계 수)을 안내한다.
-2. **시나리오 특정**: 사용자가 말한 ID·이름·내용을 `summary.md` 7절의 이름·고르는 단서와 맞춘다. 비슷한 시나리오는 각 문서 7절 「헷갈릴 때」를 본다. 하나로 정해지지 않으면 후보 시나리오(ID, 이름, 한 줄 차이)를 알려 주고 어떤 것인지 묻는다. 「조회 불가」 시나리오는 저장 SQL 이 없다고 안내한다.
+2. **시나리오 특정**: 사용자가 말한 ID·이름·내용을 `summary.md` 7절의 이름·고르는 단서와 맞춘다. 비슷한 시나리오는 각 문서 7절 「헷갈릴 때」를 본다. 하나로 정해지지 않으면 후보 시나리오(ID, 이름, 한 줄 차이)를 알려 주고 어떤 것인지 묻는다.
 3. **문서 읽기**: `okf/wiki/scenario/<시나리오 ID>.md` 7절에서 조회 단계와 저장 SQL 을 본다.
 4. **단계**: 7절 「조회 단계」 표 기준(저장 SQL 순서)이다. 단계를 말하지 않으면 마지막 단계를 실행하고 「전체 N단계 중 N단계」라고 밝힌다. 「N단계」를 말하면 그 단계를, 여러 단계를 말하면 단계마다 차례로 실행한다.
 5. **조건**: 사용자가 조건 추가·변경·삭제를 요청하면 저장 SQL 에 반영한다(2절). 요청이 없으면 저장 SQL 을 그대로 쓴다.
@@ -23,7 +23,7 @@ SQL 작성·실행·상한은 Freestyle 과 같다(AGENTS 7절, `skills/sql-quer
   - 예: `… and a.ext_step_cd = '30' and a.STD_YM IN ('202601','202602','202603') and a.COM_CD = 'C5H2' order by …`
 - **기간**: `a.STD_YM`(연월 6자리 `'YYYYMM'`). 결과 테이블 문서(`okf/schemas/APPADAMSUSER/tables/TR_SSA00.md`, `TR_SBQ00.md`)에 다른 형식이 있으면 그것을 따른다.
 - **법인**: `a.COM_CD`. 국가·지역명은 `skills/freestyle-scenario-generation/references/com-cd.md` 에서 코드를 찾는다. 국가명을 말하면 묻지 않고 com-cd.md 에서 그 국가의 법인 코드를 모두 `IN` 으로 넣는다(예: 베트남 → `a.COM_CD IN ('C500','C530','C5H0','C5H2','C5H3')`). 특정 법인을 말하면 그 법인만 넣는다. 넣은 법인은 답변에 밝힌다.
-- **그 밖의 컬럼**: 결과 테이블의 `EXT01`~ 컬럼 뜻은 시나리오·단계마다 다르다. `okf/schemas/SETADAMSUSER/tables/TN_AD_SCENARIO_COLUMN.md` 를 보고, 그 테이블에서 시나리오 ID(`SCENARIO_ID`)와 단계 번호(`SCENARIO_STEP`)로 컬럼(`COLUMN_ID`)과 한글명(`COLUMN_NAME`)을 찾는다(예: 「금액」이 들어간 컬럼). `execute_sql` 은 10행까지만 돌려주므로 `COLUMN_NAME LIKE '%금액%'` 처럼 좁혀 조회한다.
+- **그 밖의 컬럼**: 저장 SQL 의 `EXT01`~ 컬럼에는 시나리오·단계별 뜻이 별칭으로 붙어 있다(예: `a.EXT01 AS "법인코드"`). 사용자가 말한 항목은 별칭에서 찾고, 조건은 별칭이 아니라 원래 컬럼(`a.EXT01`)에 건다. 숫자·날짜로 바꿔 보이는 컬럼(`to_number(a.EXT28) AS "수량"`)은 조건에도 같은 식을 쓴다(`to_number(a.EXT28) >= 100`).
 
 ## 3. 답변 형식
 
