@@ -43,7 +43,8 @@
 | `skills/freestyle-question-generation/` | | | | | ✓ | | |
 | `skills/drilldown-question-generation/` | | | | | ✓ | | |
 | `skills/explanation-request-email/` | | | | | | ✓ | |
-| `sub-agents/check-verifier/` |  | | | | | | ✓ |
+| `sub-agents/check-lister/` | | | | | | | ✓ |
+| `sub-agents/check-verifier/` | | | | | | | ✓ |
 | `skills/clarification-evaluation/` | | | | | | | ✓ |
 
 ## 쓰는 법
