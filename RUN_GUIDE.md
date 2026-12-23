@@ -216,4 +216,3 @@ LLM이 직접 조인을 탐색할 때는 [join-discovery 스킬](skills/join-dis
 
 ## 7. 이번 범위 밖 (다음 단계)
 코드값(P5), 용어집(P6), T2S 규칙·예제(P7)는 아직 스크립트가 없다. 조인 활용 규칙(`t2s/rules/join-usage.md`: 팬 트랩, 차즘 트랩)은 P7에서 작성한다.
-
