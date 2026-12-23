@@ -150,7 +150,7 @@ SELECT COUNT(*) AS HIT_CNT, COUNT(DISTINCT "법인코드") AS KEY_CNT, SUM("참�
 
 ### 6.4. 시나리오 검증 — `scenario-validation`
 
-시나리오 1건을 실행해 보고, SQL 로 조회된 건이 정상으로 설명(소명)되는지 소명 근거 13가지를 모두 확인한다(`explanation-checker`). 소명되지 않은 건이 있으면 평가 항목 20개를 O/X 로 기록하고 기존 시나리오와 중복인지 본다. 판정은 `UNEXPLAINED` / `EXPLAINED` / `INVALID` / `DUPLICATE` / `DB_UNAVAILABLE` 중 하나다. 생성 skill 안에서 SQL 을 돌려 본 것은 이 검증이 아니다.
+시나리오 1건을 실행해 보고, SQL 로 조회된 건이 정상으로 설명(소명)되는지 소명 근거 13가지를 모두 확인한다(`explanation-checker`). 소명되지 않은 건이 있으면 평가 항목 15개(E1~E15)를 O/X 로 기록하고 기존 시나리오와 중복인지 본다. 판정은 `UNEXPLAINED` / `EXPLAINED` / `INVALID` / `DUPLICATE` / `DB_UNAVAILABLE` 중 하나다. 생성 skill 안에서 SQL 을 돌려 본 것은 이 검증이 아니다.
 
 ### 6.5. 데이터 조회 — `sql-query`
 

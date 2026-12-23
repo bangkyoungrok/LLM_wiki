@@ -58,4 +58,4 @@
 ## 평가 출력 받은 뒤 (메인 절차)
 
 - 15항목이 모두 있고 `result` 가 `O`/`X` 인지 확인한다. 빠지거나 다른 값이면 그 항목은 X 로 처리하고 "평가 출력 누락"을 기록한다.
-- 이 JSON 은 최종 출력에 그대로 싣지 않는다. 최종 Markdown 의 「평가 항목」 절에 항목별 O/X 와 판단 근거를 **표**로 옮기고, verdict JSON 의 `evaluation` 에는 항목별 1(O)/0(X)과 O 의 개수만 넣는다 (`skills/scenario-validation/references/output-spec.md`).
+- 이 JSON 은 최종 출력에 그대로 싣지 않는다. 최종 Markdown 의 「평가 항목」 절에 항목별 O/X 와 판단 근거를 **표**로 옮기고, verdict JSON 의 `evaluation` 에는 항목별 1(O)/0(X)과 O 의 개수만 넣는다 (`skills/scenario-validation/references/output-spec.md`). O 의 개수는 verdict JSON 의 `total` 에만 쓰고 Markdown 본문에는 쓰지 않는다.

@@ -175,12 +175,13 @@ SELECT COUNT(*) AS HIT_CNT, COUNT(DISTINCT "법인코드") AS KEY_CNT, SUM("참�
 
 - 직전 보고서를 읽고, 직전 단계가 무엇을 어떤 단위로 보았는지, 그 핵심을 이어받아 같은 대상 안에서 좁힌다.
 - 직전 보고서 「시나리오 JSON」의 `scenario_sql` 이 직전 SQL 이다. 그 SQL 이 읽는 테이블을 먼저 고른다.
+- 도메인을 참조할 때에는 `okf/domains/index.md` 의 「꼭 함께 읽을 도메인」을 참고하여 2개 이상의 도메인 문서와 관련 테이블을 함께 읽는다.
 - 시나리오 SQL 은 「시나리오 SQL」 절의 드릴다운 규칙대로 직전 SQL 에 조건을 더해 쓴다.
 - 보고서는 `skills/audit-report/SKILL.md` 형식 그대로 쓴다. 3절에는 직전 단계까지 걸러 낸 것과 이번 관점으로 더 좁힌 것을 쓴다. A-1 출발점에는 직전 시나리오 이름, 확인 대상 수 변화(직전 → 이번), 질문의 관점 줄 전부(그대로), 직전 단계에서 이어받은 핵심을 쓴다.
 
 ### 6.6. 시나리오 검증 — `scenario-validation`
 
-시나리오 1건을 실행해 보고, SQL 로 조회된 건이 정상으로 설명(소명)되는지 소명 근거 13가지를 모두 확인한다(`explanation-checker`). 소명되지 않은 건이 있으면 평가 항목 20개를 O/X 로 기록하고 기존 시나리오와 중복인지 본다. 판정은 `UNEXPLAINED` / `EXPLAINED` / `INVALID` / `DUPLICATE` / `DB_UNAVAILABLE` 중 하나다. 생성 skill 안에서 SQL 을 돌려 본 것은 이 검증이 아니다.
+시나리오 1건을 실행해 보고, SQL 로 조회된 건이 정상으로 설명(소명)되는지 소명 근거 13가지를 모두 확인한다(`explanation-checker`). 소명되지 않은 건이 있으면 평가 항목 15개(E1~E15)를 O/X 로 기록하고 기존 시나리오와 중복인지 본다. 판정은 `UNEXPLAINED` / `EXPLAINED` / `INVALID` / `DUPLICATE` / `DB_UNAVAILABLE` 중 하나다. 생성 skill 안에서 SQL 을 돌려 본 것은 이 검증이 아니다.
 
 ### 6.7. 데이터 조회 — `sql-query`
 
